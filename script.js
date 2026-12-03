@@ -31,7 +31,9 @@
   const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ICON.search}</svg>`;
 
   const stat = (o, cls = '') => `<div class="tile ${cls}"><b>${ph(o.value)}</b><span>${ph(o.label)}</span></div>`;
-  const head = (eyebrow, id, title, lede) => `<header class="sec__head"><p class="eyebrow">${eyebrow}</p><h2 id="${id}">${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}</header>`;
+  const n2 = (n) => String(n).padStart(2, '0');
+  const head = (n, label, id, title, lede) => `<header class="sec__head"><p class="sec__idx"><b>${n2(n)}</b>${label}</p><h2 id="${id}">${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}</header>`;
+  const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
   /* ---------- nav ---------- */
   const menu = $('#menu'), nav = $('#nav');
@@ -62,34 +64,35 @@
 
   /* ---------- about ---------- */
   const ab = A.about;
-  $('#about').innerHTML = `${head('About', 'about-h', 'A little about me')}
-    <div class="about">
-      <div class="about__copy">
-        ${ab.statement.map((p) => `<p>${esc(p)}</p>`).join('')}
+  $('#about').innerHTML = `${head(1, 'About', 'about-h', 'A little about me')}
+    <p class="about__lead">${esc(ab.statement[0])}</p>
+    <div class="about__cols">
+      <div class="about__left">
+        <p class="about__body">${esc(ab.statement[1])}</p>
         <dl class="facts">${ab.facts.map((f) => `<div><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join('')}</dl>
       </div>
-      <ul class="cards">${ab.cards.map((c) => `<li class="card glass"><span class="card__ico">${icon(c.icon)}</span><div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div></li>`).join('')}</ul>
+      <ol class="focus">${ab.cards.map((c, i) => `<li><span class="focus__n">${n2(i + 1)}</span><div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div><span class="focus__ico">${icon(c.icon)}</span></li>`).join('')}</ol>
     </div>
     <h3 class="sub">How I work</h3>
-    <ol class="how">${ab.principles.map((p, i) => `<li class="glass"><span class="how__n">${String(i + 1).padStart(2, '0')}</span><h4>${esc(['Understand', 'Create', 'Execute', 'Measure'][i] || '')}</h4><p>${esc(p)}</p></li>`).join('')}</ol>`;
+    <ol class="how">${ab.principles.map((p, i) => `<li><span class="how__n">${n2(i + 1)}</span><h4>${esc(['Understand', 'Create', 'Execute', 'Measure'][i] || '')}</h4><p>${esc(p)}</p></li>`).join('')}</ol>`;
 
   /* ---------- experience ---------- */
   const full = A.roles.filter((r) => r.type === 'full-time').reverse();
   const interns = A.roles.filter((r) => r.type === 'internship').reverse();
   const tl = full.map((r, i) => `<li class="tl__item"><i class="tl__dot${i === 0 ? ' is-now' : ''}" aria-hidden="true"></i>
-      <div class="role glass"><div class="role__top"><h3>${esc(r.title)}</h3><span class="role__dates">${ph(r.dates)}</span></div>
+      <div class="role"><div class="role__top"><h3>${esc(r.title)}</h3><span class="role__dates">${ph(r.dates)}</span></div>
       <ul class="role__list">${r.responsibilities.map((x) => `<li>${ph(x.text)}</li>`).join('')}</ul></div></li>`).join('');
-  const internRow = (r) => `<details class="int">
-      <summary><span class="int__title">${esc(r.title)}</span><span class="int__co">${esc(r.company)}</span><span class="int__dates">${esc(r.dates)}</span></summary>
+  const internRow = (r, i) => `<details class="int">
+      <summary><span class="int__n">${n2(i + 1)}</span><span class="int__title">${esc(r.title)}</span><span class="int__co">${esc(r.company)}</span><span class="int__dates">${esc(r.dates)}</span></summary>
       <div class="int__body"><p class="int__place">${esc(r.place)}</p><ul>${r.responsibilities.map((x) => `<li>${ph(x.text)}</li>`).join('')}</ul>
       ${r.achievements.length ? `<div class="tiles tiles--sm">${r.achievements.map((a) => stat(a)).join('')}</div>` : ''}</div></details>`;
-  $('#experience').innerHTML = `${head('Experience', 'exp-h', 'Where I\u2019ve worked')}
-    <div class="exp glass">
-      <div class="exp__top"><h3>Masai</h3><span class="role__dates">June 2025 – Present</span></div>
+  $('#experience').innerHTML = `${head(2, 'Experience', 'exp-h', 'Where I\u2019ve worked')}
+    <div class="exp">
+      <aside class="exp__side"><p class="eyebrow">Full-time</p><h3>Masai</h3><p class="exp__dates">June 2025 – Present</p></aside>
       <ol class="tl">${tl}</ol>
     </div>
     <h3 class="sub">Internships</h3>
-    <div class="ints glass">${interns.map(internRow).join('')}</div>`;
+    <div class="ledger">${interns.map(internRow).join('')}</div>`;
 
   /* ---------- impact ---------- */
   /* two real data points per chart: no invented months in between */
@@ -112,17 +115,30 @@
       </svg></div>`;
   };
 
-  const pc = (id) => {
-    const p = byId(id);
-    return `<article class="pcard glass">
-      <p class="eyebrow">${esc(typeName(p.type))}</p>
-      <h3>${ph(p.title)}</h3><p class="pcard__sum">${ph(p.summary)}</p>
-      <div class="tiles tiles--col">${(p.cardStats || p.outcome).slice(0, 3).map((o) => stat(o, 'tile--row')).join('')}</div>
-      <a class="more" href="#" data-open="${id}">Read the file <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  const stats3 = (p) => (p.cardStats || p.outcome).slice(0, 3);
+  const bento = (id, i) => {
+    const p = byId(id), [lead, ...more] = stats3(p);
+    const flips = p.verdicts ? `<ul class="flips" aria-label="Examples of AI answers before and after">${p.verdicts.slice(0, 3).map((v) => `<li><s>${ph(v.before)}</s><i aria-hidden="true">→</i><b>${ph(v.after)}</b></li>`).join('')}</ul>` : '';
+    return `<article class="bento bento--${i} glass">
+      <div class="bento__top"><p class="eyebrow">${esc(typeName(p.type))}</p><span class="bento__n" aria-hidden="true">${n2(i + 1)}</span></div>
+      <h3>${ph(p.title)}</h3><p class="bento__sum">${ph(p.summary)}</p>
+      ${flips}
+      <div class="bento__lead"><b>${ph(lead.value)}</b><span>${ph(lead.label)}</span></div>
+      <ul class="bento__more">${more.map((o) => `<li><b>${ph(o.value)}</b><span>${ph(o.label)}</span></li>`).join('')}</ul>
+      <a class="more" href="#" data-open="${id}">Read the file ${ARROW}</a>
     </article>`;
   };
-  $('#impact').innerHTML = `${head('Impact', 'impact-h', 'Work that moved the numbers')}
-    <div class="pcards">${[...A.impact, ...A.projects.map((p) => p.id).filter((id) => !A.impact.includes(id))].map(pc).join('')}</div>
+  const rest = A.projects.map((p) => p.id).filter((id) => !A.impact.includes(id));
+  const irow = (id, i) => {
+    const p = byId(id), o = stats3(p)[0];
+    return `<li><button type="button" class="irow" data-open="${id}"><span class="irow__n">${n2(i + 1)}</span>
+      <span class="irow__t"><b>${ph(p.title)}</b><em>${ph(p.summary)}</em></span>
+      <span class="irow__m"><b>${ph(o.value)}</b><span>${ph(o.label)}</span></span>${ARROW}</button></li>`;
+  };
+  $('#impact').innerHTML = `${head(3, 'Impact', 'impact-h', 'Work that moved the numbers')}
+    <div class="bento-grid">${A.impact.map(bento).join('')}</div>
+    <h3 class="sub">More work</h3>
+    <ul class="index">${rest.map(irow).join('')}</ul>
 `;
 
   /* ---------- project dialog ---------- */
@@ -177,18 +193,17 @@
     ? `<svg viewBox="0 0 24 24" aria-hidden="true" class="logo"><path d="${window.BRAND[t.brand]}"/></svg>`
     : `<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[t.glyph] || GLYPH.grid}</svg>`;
   const certs = A.coursework.flatMap((c) => c.items);
-  $('#skills').innerHTML = `${head('Skills', 'skills-h', 'What I bring to the table')}
-    <div class="sgrid">${A.skillCards.map(scard).join('')}
-      <div class="scard glass scard--tools"><div class="scard__h"><span class="card__ico">${icon('wrench')}</span><div><h3>Tools</h3><p>What I work in every day</p></div></div>
-        <ul class="tools">${A.tools.map((t) => `<li><i>${toolIcon(t)}</i>${esc(t.name)}</li>`).join('')}</ul></div>
-    </div>
+  $('#skills').innerHTML = `${head(4, 'Skills', 'skills-h', 'What I bring to the table')}
+    <div class="sgrid">${A.skillCards.map(scard).join('')}</div>
+    <h3 class="sub">Tools</h3>
+    <ul class="tools">${A.tools.map((t) => `<li><i>${toolIcon(t)}</i>${esc(t.name)}</li>`).join('')}</ul>
     <h3 class="sub">Certifications</h3>
-    <div class="glass edu2__certs edu2__certs--solo"><ul>${certs.map((c) => { const n = typeof c === 'string' ? c : c.name, u = typeof c === 'string' ? '' : c.url; return u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${icon('award')}${esc(n)}<span class="sr"> (opens certificate)</span></a></li>` : `<li>${icon('award')}${esc(n)}</li>`; }).join('')}</ul></div>
+    <ul class="certs">${certs.map((c) => { const n = typeof c === 'string' ? c : c.name, u = typeof c === 'string' ? '' : c.url; return u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${icon('award')}${esc(n)}<span class="sr"> (opens certificate)</span></a></li>` : `<li>${icon('award')}${esc(n)}</li>`; }).join('')}</ul>
     <p class="resume-line"><a class="btn btn--ghost" href="${esc(A.meta.resume)}" download>Download resume (PDF)</a> <a class="btn btn--ghost" href="${esc(A.meta.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></p>`;
 
   /* ---------- contact ---------- */
   $('#mail-addr').href = `mailto:${A.meta.email}`;
-  $('#mail-addr').textContent = A.meta.email;
+  $('#mail-addr').innerHTML = esc(A.meta.email).replace('@', '@<wbr>');
   $('#hero-linkedin').href = A.meta.linkedin;
 
   $('#link-email').href = `mailto:${A.meta.email}`;
@@ -200,16 +215,45 @@
     if (t) t.scrollIntoView({ behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });
   });
 
-  /* ---------- motion: progress bar, scroll reveal (once), active nav ---------- */
+  /* ---------- motion ---------- */
   const prog = $('#progress');
-  const onScroll = () => { const h = document.documentElement; prog.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; $('#bar').classList.toggle('is-scrolled', h.scrollTop > 8); };
+  const onScroll = () => { const h = document.documentElement; prog.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  const targets = '.sec__head, .about__copy, .card, .exp, .ints, .pcard, .growth, .growth__card, .how li, .scard, .edu2 > div, .resume-line, .contact, .hero__copy, .hero__visual, .stats li';
+  /* reveal each block once, staggered inside its parent */
+  const targets = '.sec__head, .about__lead, .about__left, .focus li, .how li, .exp__side, .role, .int, .bento, .irow, .scard, .tools li, .certs li, .resume-line, .contact, .who, .hero h1, .hero__copy, .hero__visual, .stats li';
   const io = 'IntersectionObserver' in window && !reduceMotion
     ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' })
     : null;
-  $$(targets).forEach((el) => { el.classList.add('rv'); if (io) io.observe(el); else el.classList.add('is-in'); });
+  const seen = new Map();
+  $$(targets).forEach((el) => {
+    const k = el.parentElement, n = seen.get(k) || 0; seen.set(k, n + 1);
+    el.style.setProperty('--d', Math.min(n, 8) * 70 + 'ms');
+    el.classList.add('rv'); if (io) io.observe(el); else el.classList.add('is-in');
+  });
+
+  /* hero numbers count up once */
+  if (io) {
+    const fmt = (v, dec, comma) => comma ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec);
+    const co = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return; co.unobserve(e.target);
+      const el = e.target, txt = el.textContent, m = txt.match(/^([^\d]*)([\d,]*\.?\d+)(.*)$/); if (!m) return;
+      const to = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(',');
+      el.setAttribute('aria-label', txt); const t0 = performance.now(), dur = 1400;
+      const step = (t) => { const p = Math.min(1, (t - t0) / dur), k = 1 - Math.pow(1 - p, 3); el.textContent = m[1] + fmt(to * k, dec, comma) + m[3]; if (p < 1) requestAnimationFrame(step); else el.textContent = txt; };
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    $$('#stats b').forEach((b) => co.observe(b));
+  }
+
+  /* soft light that follows the pointer across glass cards */
+  $$('.glass, .irow').forEach((g) => g.classList.add('spot'));
+  if (!reduceMotion && matchMedia('(hover: hover)').matches) {
+    document.addEventListener('pointermove', (e) => {
+      const t = e.target.closest && e.target.closest('.spot'); if (!t) return;
+      const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+  }
 
   const links = $$('a', nav).filter((a) => a.hash && a.hash !== '#contact');
   const secs = [$('#top'), ...links.map((a) => $(a.hash))].filter(Boolean);
