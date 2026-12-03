@@ -54,7 +54,7 @@ window.ARCHIVE = {
   marquee: ["ORM", "AEO", "GEO", "SEO", "Influencer marketing", "UGC", "Performance marketing", "Social media", "Community management", "Content writing", "Campaign planning", "Brand marketing", "Lead generation", "BTL marketing", "Offline events", "Performance tracking"],
 
   /* Projects shown in the Impact section, in order (ids from `projects`). */
-  impact: ["CF-001", "CF-006", "CF-002"],
+  impact: ["CF-001", "CF-006", "CF-010", "CF-002"],
 
   /* ---------------------------- ABOUT ---------------------------------- */
   about: {
@@ -247,8 +247,6 @@ window.ARCHIVE = {
       headline: "AI answers about the brand moved from doubtful to positive across 7+ offerings.",
       baseline: "Google AI Overviews were returning scam allegations and mixed verdicts.",
       efficiency: "[Cost per booking or per registration, if you can share it]",
-      /* numbers on the Impact card; the full list opens in the file */
-      cardStats: [{ value: "1,000+", label: "Bookings" }, { value: "400+", label: "Videos live" }, { value: "100+", label: "Registrations" }],
       title: "Rewriting what AI says about a brand", year: "2025–26", years: [2025, 2026],
       role: "Scouting, negotiation, script reviews and sentiment tracking", roleIds: ["XP-007"],
       skills: ["aeo", "orm", "creator", "seo", "analytics"],
@@ -353,7 +351,6 @@ window.ARCHIVE = {
     },
     {
       id: "CF-006", layout: "feature", type: "creators", filedUnder: "Creator partnerships · Community",
-      cardStats: [{ value: "300+", label: "Bookings" }, { value: "900+", label: "Visitors" }, { value: "150+", label: "Registrations" }],
       title: "Creator in Residence", year: "2025–26", years: [2025, 2026],
       role: "[Your role]", roleIds: [],
       skills: ["creator", "ugc", "community", "campaign"],
