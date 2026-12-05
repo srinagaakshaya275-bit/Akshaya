@@ -116,7 +116,7 @@
     const p = byId(id);
     return `<article class="pcard glass">
       <p class="eyebrow">${esc(typeName(p.type))}</p>
-      <h3>${ph(p.title)}</h3><p class="pcard__sum">${ph(p.summary)}</p>
+      <h3>${ph(p.title)}</h3><p class="pcard__sum">${ph(p.headline || p.summary)}</p>
       <div class="tiles tiles--col">${(p.cardStats || p.outcome).slice(0, 3).map((o) => stat(o, 'tile--row')).join('')}</div>
       <a class="more" href="#" data-open="${id}">Read the file <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </article>`;
@@ -131,10 +131,9 @@
   const open = (id, from) => {
     const p = byId(id); if (!p) return; opener = from || null;
     $('#rec-inner').innerHTML = `<button type="button" class="rec__close" data-close aria-label="Close">×</button>
-      <p class="eyebrow">${esc(typeName(p.type))}</p><h2 id="rec-title">${ph(p.title)}</h2><p class="lede">${ph(p.summary)}</p>
+      <p class="eyebrow">${esc(typeName(p.type))}</p><h2 id="rec-title">${ph(p.title)}</h2><p class="lede lede--result">${ph(p.headline || '[One sentence: what changed because of this work]')}</p>
       <div class="tiles">${p.outcome.map((o) => stat(o)).join('')}</div>
       <dl class="rec__dl rec__dl--top">
-        <dt>The result</dt><dd>${ph(p.headline || '[One sentence: what changed because of this work]')}</dd>
         <dt>Before and after</dt><dd>${ph(p.baseline || '[Where it started, and where it ended up]')}</dd>
         <dt>Cost and efficiency</dt><dd>${ph(p.efficiency || '[Cost per lead, booking or registration, or how it compared with a benchmark]')}</dd>
       </dl>
@@ -151,6 +150,7 @@
         <dt>What I did</dt><dd>${list(p.execution)}</dd>
         <dt>Deliverables</dt><dd>${list(p.deliverables)}</dd>
         ${p.learnings && p.learnings.length ? `<dt>Learnings</dt><dd>${list(p.learnings)}</dd>` : ''}
+        <dt>What I'd test next</dt><dd>${ph(p.next || '[One thing you would test or change next time]')}</dd>
       </dl>
       <ul class="tags">${p.skills.map((s) => `<li>${esc(skillName[s])}</li>`).join('')}</ul>`;
     if (!dlg.open) dlg.showModal();

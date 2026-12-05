@@ -560,3 +560,5 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
 @media (min-width: 700px) { .edu2__certs--solo ul { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1000px) { .edu2__certs--solo ul { grid-template-columns: 1fr 1fr 1fr; } }
 .edu2__certs--solo li:first-child { grid-column: auto; }
+
+.lede--result { color: var(--ink); font-size: 19px; font-weight: 500; }
