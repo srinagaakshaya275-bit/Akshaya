@@ -42,8 +42,9 @@
   const H = A.hero;
   $('#hero-h').innerHTML = `${esc(H.lead)} <span>${esc(H.accent)}</span>`;
   $('#hero-intro').textContent = A.meta.intro;
-  $('#hero-who').innerHTML = `${A.portrait && A.portrait.src ? `<img class="avatar" src="${esc(A.portrait.src)}" alt="${esc(A.portrait.alt || A.meta.name)}" width="72" height="72">` : ''}<span><b>${esc(A.meta.name)}</b>${esc(A.meta.positioning)}</span>`;
+  $('#hero-who').innerHTML = `${A.portrait && A.portrait.src ? `<img class="avatar" src="${esc(A.portrait.src)}" alt="${esc(A.portrait.alt || A.meta.name)}" width="72" height="72">` : ''}<span><b>${esc(A.meta.name)}</b>${esc(A.meta.positioning)}${A.meta.status ? `<em class="who__status"><i aria-hidden="true"></i>${esc(A.meta.status)}</em>` : ''}</span>`;
   $('#hero-resume').href = A.meta.resume;
+  $('#hero-proof').innerHTML = `<span>Recent work</span> ${(A.heroProof || []).map((x) => `<a href="#" data-open="${esc(x.id)}">${esc(x.text)}</a>`).join(' <i aria-hidden="true">·</i> ')}`;
 
   const growth = A.growth;
   const max = Math.max(...growth.map((g) => g.to));
@@ -123,6 +124,11 @@
   };
   $('#impact').innerHTML = `${head('Impact', 'impact-h', 'Work that moved the numbers')}
     <div class="pcards">${[...A.impact, ...A.projects.map((p) => p.id).filter((id) => !A.impact.includes(id))].map(pc).join('')}</div>
+    <h3 class="sub">What each project used</h3>
+    <div class="matrix glass" role="table" aria-label="Which skill areas each project used">
+      <div class="matrix__row matrix__head" role="row"><span role="columnheader">Project</span>${Object.entries(A.skillGroups).map(([k, n]) => `<span role="columnheader" class="mx-${k}">${esc(n)}</span>`).join('')}</div>
+      ${A.projects.map((p) => { const gs = new Set(p.skills.map((s) => (A.skills.find((x) => x.id === s) || {}).group)); return `<button type="button" class="matrix__row" role="row" data-open="${p.id}"><span role="rowheader" class="matrix__name">${ph(p.title)}</span>${Object.keys(A.skillGroups).map((k) => `<span role="cell" class="matrix__cell">${gs.has(k) ? `<i class="dot mx-${k}" aria-label="Used"></i>` : `<em aria-label="Not used">–</em>`}</span>`).join('')}</button>`; }).join('')}
+    </div>
 `;
 
   /* ---------- project dialog ---------- */

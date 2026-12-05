@@ -562,3 +562,27 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
 .edu2__certs--solo li:first-child { grid-column: auto; }
 
 .lede--result { color: var(--ink); font-size: 19px; font-weight: 500; }
+
+/* status pill + recent work line */
+.who__status { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font: 600 12px/1 var(--body); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--good); }
+.who__status i { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px var(--good); }
+.hero__proof { max-width: 52ch; color: var(--muted); font-size: 16px; }
+.hero__proof span { font: 600 12px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--blue); margin-right: 6px; }
+.hero__proof a { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(142, 193, 255, .5); text-underline-offset: 4px; }
+.hero__proof a:hover { text-decoration-color: var(--blue); }
+.hero__proof i { font-style: normal; color: var(--muted); margin-inline: 4px; }
+
+/* project x skill grid */
+.matrix { padding: 8px clamp(14px, 2.4vw, 28px); display: grid; overflow-x: auto; }
+.matrix__row { display: grid; grid-template-columns: minmax(150px, 1.6fr) repeat(5, minmax(64px, 1fr)); gap: 8px; align-items: center; padding: 14px 8px; border-bottom: 1px solid var(--line); width: 100%; min-width: 520px; text-align: left; border-radius: 14px; }
+.matrix__row:last-child { border-bottom: 0; }
+button.matrix__row { transition: background .2s; }
+button.matrix__row:hover { background: rgba(90, 162, 255, .1); }
+.matrix__head { font: 600 11.5px/1.3 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.matrix__head span:not(:first-child) { text-align: center; }
+.matrix__name { font-weight: 600; font-size: 15px; }
+.matrix__cell { display: grid; place-items: center; min-height: 24px; }
+.matrix__cell em { font-style: normal; color: rgba(179, 193, 219, .45); }
+.dot { width: 14px; height: 14px; border-radius: 50%; display: block; box-shadow: 0 0 12px currentColor; background: currentColor; }
+.mx-search { color: #B8A8FF; } .mx-creators { color: #FFB86B; } .mx-content { color: #FF8A7A; } .mx-campaigns { color: #7CE0A8; } .mx-ops { color: #7DB4FF; }
+.matrix__head .mx-search, .matrix__head .mx-creators, .matrix__head .mx-content, .matrix__head .mx-campaigns, .matrix__head .mx-ops { color: var(--muted); }
