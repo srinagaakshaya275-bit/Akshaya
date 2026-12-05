@@ -16,7 +16,6 @@ window.ARCHIVE = {
   meta: {
     name: "Akshaya Reddy",
     positioning: "Associate Marketing Manager at Masai",
-    status: "Open to full-time roles",
     focus: "ORM, AEO, creator partnerships, social and on-ground marketing",
     intro: "I make brands look right wherever people check them, from Google and AI answers to the feed and the campus floor.",
     location: "Bengaluru, India",
@@ -33,12 +32,6 @@ window.ARCHIVE = {
   portrait: { src: "assets/portrait.jpg", alt: "Akshaya Reddy" },
 
   /* Hero headline. `lead` is white, `accent` is blue. */
-  /* Recent work line under the intro. Each item opens that project file. */
-  heroProof: [
-    { text: "AI answers about a brand turned positive across 7+ offerings", id: "CF-001" },
-    { text: "a 60-student creator program with 300+ bookings", id: "CF-006" }
-  ],
-
   hero: {
     lead: "Marketing that",
     accent: "shows up in metrics."
@@ -71,8 +64,7 @@ window.ARCHIVE = {
       "That took me into ORM, search visibility, and now AEO, where I shape what Google's AI Overviews and ChatGPT say about a brand. Today I run reputation, creators, social and on-ground campaigns at Masai, and I judge all of it by the numbers."
     ],
     cards: [
-      { headline: "60 students became brand creators and drove 300+ bookings and 150+ registrations.",
-      title: "ORM & AEO", text: "Fixing what people and AI find when they search you.", icon: "search" },
+      { title: "ORM & AEO", text: "Fixing what people and AI find when they search you.", icon: "search" },
       { title: "Social Media", text: "Organic growth across Instagram, LinkedIn, YouTube, X, Reddit and Quora.", icon: "chat" },
       { title: "Performance & UGC", text: "Performance ads and performance marketing, with creators and UGC in the mix.", icon: "video" },
       { title: "Community Management", text: "Managing student communities.", icon: "people" },
@@ -329,7 +321,6 @@ window.ARCHIVE = {
     },
     {
       id: "CF-003", layout: "exhibit", type: "campaigns", filedUnder: "Marketing campaign",
-      headline: "A multi-channel launch for IIT Mandi's ₹1.5L residential program brought 2.6K visitors.",
       title: "HIMSHIKHAR 2026", year: "2026", years: [2026],
       role: "Content & campaign lead", roleIds: [],
       skills: ["campaign", "content", "social"],
@@ -345,7 +336,6 @@ window.ARCHIVE = {
     },
     {
       id: "CF-004", layout: "text", type: "campaigns", filedUnder: "Growth campaign",
-      headline: "Telegram and WhatsApp channels brought 1,606 paid in two months.",
       title: "Masai Unlimited", year: "2025–26", years: [2025, 2026],
       role: "Campaign owner", roleIds: [],
       skills: ["campaign", "copy"],
@@ -380,7 +370,6 @@ window.ARCHIVE = {
     },
     {
       id: "CF-007", layout: "exhibit", type: "creators", filedUnder: "Brand · Creator partnerships",
-      headline: "A creator-led push got Masai ranking in LinkedIn search, with 810K impressions.",
       title: "LinkedIn Paid ORM", year: "2025–26", years: [2025, 2026],
       role: "Creator sourcing & tracking", roleIds: ["XP-006"],
       skills: ["orm", "creator", "brand", "analytics", "social"],
@@ -411,7 +400,6 @@ window.ARCHIVE = {
     },
     {
       id: "CF-009", layout: "text", type: "community", filedUnder: "ORM · Community",
-      headline: "Handled 4,000+ DMs and resolved 100+ escalations, fixing recurring issues at the root.",
       title: "The DM & escalations desk", year: "2025–26", years: [2025, 2026],
       role: "ORM owner", roleIds: ["XP-006"],
       skills: ["orm", "crisis", "community", "process", "social"],
