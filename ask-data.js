@@ -11,6 +11,9 @@
                    {email}  your email address as a link
                    {tools}  every tool in the Skills section
                    {ig} {li}  the Instagram and LinkedIn follower growth
+                   {ft}  full-time experience, counted live from fullTimeStart below
+                   {intern}  internship experience, added up from the internships below
+   • more      – true puts the chip behind the "More questions" button
    • links     – the pills under the answer. { label, href } for a link
                  (href "{linkedin}" uses the LinkedIn address from data.js),
                  add open: "CF-001" to open that project's "Read the file" pop-up,
@@ -20,16 +23,52 @@
    ========================================================================== */
 
 window.ASK = {
+  /* Experience is worked out from these dates, so it stays right as time passes. */
+  fullTimeStart: { year: 2025, month: 6 },                    /* joined Masai, June 2025 */
+  internships: [                                              /* month ranges, as shown in Experience */
+    ["2023-08", "2024-01"], ["2024-02", "2024-06"], ["2024-07", "2024-08"],
+    ["2024-09", "2024-12"], ["2024-12", "2025-05"]
+  ],
+
   heading: "Ask Akshaya AI",
   lede: "Quick answers about my work, taken from this portfolio. Tap a question or type your own.",
   greeting: "Hi! Pick a question below or type your own, and I'll answer from what's on this site.",
-  placeholder: "Ask about my work or tools",
+  placeholder: "Type your question",
   note: "Answers are written in advance from this site. Nothing you type is sent anywhere.",
   emptyHint: "Type a question, or tap one of the suggestions above.",
   fallback: "I don't have a ready answer for that, because I only answer from what's on this site. The quickest way to get a proper reply is to email me.",
   fallbackLink: "Email me",
+  moreLabel: "More questions",
+  lessLabel: "Fewer questions",
 
   items: [
+    {
+      id: "years",
+      question: "How many years of experience do you have?",
+      keywords: ["year", "how long", "how experienced", "tenure", "internship", "full time", "fulltime"],
+      answer: "I have {ft} of full-time experience, since I joined Masai in June 2025. I also have {intern} of internship experience from college. Together that adds up to around 3 years across full-time roles and internships.",
+      links: [
+        { label: "See my experience", href: "#experience" }
+      ]
+    },
+    {
+      id: "education",
+      question: "What's your educational background?",
+      keywords: ["education", "study", "studied", "degree", "bba", "college", "university", "vit", "cgpa", "gpa", "graduate", "qualification", "academic", "specialization", "specialisation"],
+      answer: "I studied a BBA with a specialization in Digital Marketing at Vellore Institute of Technology (VIT). My CGPA is 9.15 out of 10.",
+      links: [
+        { label: "See About", href: "#about" }
+      ]
+    },
+    {
+      id: "achievement",
+      question: "What's your biggest achievement?",
+      keywords: ["achievement", "proud", "accomplish", "promotion", "promoted", "biggest", "greatest", "highlight"],
+      answer: "My biggest achievement is a double promotion at Masai. I went from Marketing Operations Specialist straight to Associate Marketing Manager in April 2026, skipping the Senior Marketing Specialist level.",
+      links: [
+        { label: "See my experience", href: "#experience" }
+      ]
+    },
     {
       id: "ai-orm",
       question: "What have you done in AI search and ORM?",
@@ -90,11 +129,71 @@ window.ASK = {
     {
       id: "contact",
       question: "How can I contact you?",
-      keywords: ["contact", "email", "e mail", "mail", "reach you", "reach out", "get in touch", "hire", "hiring", "linkedin", "resume", "cv", "talk", "connect", "message", "phone", "call", "available", "open to", "opportunit", "join"],
+      keywords: ["contact", "email", "e mail", "mail", "reach you", "reach out", "get in touch", "hire", "hiring", "linkedin", "resume", "cv", "talk", "connect", "message", "phone", "call", "open to", "opportunit"],
       answer: "You can email me at {email} or find me on LinkedIn. I'm open to full-time roles and marketing projects in ORM, AEO, creators and social. My resume is available to download from this page.",
       links: [
         { label: "Go to Contact", href: "#contact" },
         { label: "LinkedIn", href: "{linkedin}", external: true }
+      ]
+    },
+    {
+      id: "languages",
+      more: true,
+      question: "Which languages do you speak?",
+      keywords: ["language", "speak", "hindi", "telugu", "english", "fluent", "bilingual"],
+      answer: "I speak English, Hindi and Telugu.",
+      links: [
+        { label: "See About", href: "#about" }
+      ]
+    },
+    {
+      id: "location",
+      more: true,
+      question: "Where are you based, and would you relocate?",
+      keywords: ["relocate", "relocation", "remote", "hybrid", "on site", "onsite", "based", "location", "bangalore", "bengaluru", "city", "where are you", "work from home"],
+      answer: "I'm based in Bengaluru, and I'm open to relocating. I'm also open to working remotely or hybrid.",
+      links: [
+        { label: "Go to Contact", href: "#contact" }
+      ]
+    },
+    {
+      id: "openroles",
+      more: true,
+      question: "Are you open to full-time roles?",
+      keywords: ["open to", "full time", "fulltime", "freelance", "looking for", "seeking", "job offer", "opportunities"],
+      answer: "Yes, I'm open to full-time roles and marketing projects in ORM, AEO, creators and social. The best way to reach me is by email at {email}.",
+      links: [
+        { label: "Go to Contact", href: "#contact" }
+      ]
+    },
+    {
+      id: "notice",
+      more: true,
+      question: "What's your notice period?",
+      keywords: ["notice", "notice period", "start date", "when can you start", "joining", "join", "how soon", "availability", "available"],
+      answer: "My notice period is 30 days. If you'd like to talk about a start date, email me at {email}.",
+      links: [
+        { label: "Go to Contact", href: "#contact" }
+      ]
+    },
+    {
+      id: "salary",
+      more: true,
+      question: "What are your salary expectations?",
+      keywords: ["salary", "salary expectations", "ctc", "compensation", "pay", "package", "stipend"],
+      answer: "I'm happy to discuss salary by email or on a call. You can reach me at {email}.",
+      links: [
+        { label: "Go to Contact", href: "#contact" }
+      ]
+    },
+    {
+      id: "team",
+      more: true,
+      question: "Have you managed a team or worked with agencies?",
+      keywords: ["team", "team size", "lead a team", "manage a team", "team management", "agency", "agencies", "vendor", "vendors"],
+      answer: "Yes, I have managed a team and worked with agencies and vendors. At Masai I coordinate content, design and growth across digital, social and offline campaigns.",
+      links: [
+        { label: "See my experience", href: "#experience" }
       ]
     }
   ]

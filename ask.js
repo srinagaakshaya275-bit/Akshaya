@@ -14,12 +14,27 @@
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const listOf = (a) => (a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+  /* experience is calculated, so it stays right as the months go by */
+  const months = (ym) => { const [y, m] = ym.split('-').map(Number); return y * 12 + (m - 1); };
+  const yearsText = (y) => {
+    if (y < 1) { const m = Math.max(1, Math.round(y * 12)); return `${m} month${m === 1 ? '' : 's'}`; }
+    const r = Math.round(y * 10) / 10;
+    return `${String(r).replace(/\.0$/, '')} ${r === 1 ? 'year' : 'years'}`;
+  };
+  const fullTime = () => yearsText((Date.now() - new Date(D.fullTimeStart.year, D.fullTimeStart.month - 1, 1)) / (365.25 * 864e5));
+  const internMonths = () => {
+    const set = new Set();
+    (D.internships || []).forEach(([a, b]) => { for (let m = months(a); m <= months(b); m++) set.add(m); });
+    return set.size;
+  };
   const growth = (name) => { const g = (A.growth || []).find((x) => x.name === name); return g ? `${g.a} to ${g.b}` : ''; };
   const TOKENS = {
     email: () => `<a href="mailto:${esc(email)}">${esc(email)}</a>`,
     tools: () => esc(listOf((A.tools || []).map((t) => t.name))),
     ig: () => esc(growth('Instagram')),
-    li: () => esc(growth('LinkedIn'))
+    li: () => esc(growth('LinkedIn')),
+    ft: () => esc(fullTime()),
+    intern: () => esc(yearsText(internMonths() / 12))
   };
   const fill = (s) => esc(s).replace(/\{(\w+)\}/g, (m, k) => (TOKENS[k] ? TOKENS[k]() : m));
   const ARROW = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -44,6 +59,8 @@
   };
 
   /* ---------- markup ---------- */
+  const extra = D.items.filter((it) => it.more);
+  const chip = (it, hidden) => `<button type="button" class="ask__chip" data-id="${esc(it.id)}" id="ask-chip-${esc(it.id)}"${hidden ? ' hidden' : ''}>${esc(it.question)}</button>`;
   host.innerHTML = `
     <header class="sec__head">
       <p class="eyebrow">Ask</p>
@@ -53,7 +70,8 @@
     <div class="ask glass">
       <div class="ask__log" id="ask-log" role="log" aria-label="Conversation with Ask Akshaya AI" tabindex="0"></div>
       <div class="ask__chips" role="group" aria-label="Suggested questions">
-        ${D.items.map((it) => `<button type="button" class="ask__chip" data-id="${esc(it.id)}">${esc(it.question)}</button>`).join('')}
+        ${D.items.filter((it) => !it.more).map((it) => chip(it, false)).join('')}
+        ${extra.length ? `<button type="button" class="ask__chip ask__toggle" id="ask-toggle" aria-expanded="false" aria-controls="${extra.map((it) => 'ask-chip-' + it.id).join(' ')}">${esc(D.moreLabel || 'More questions')}</button>${extra.map((it) => chip(it, true)).join('')}` : ''}
       </div>
       <form class="ask__form" id="ask-form" autocomplete="off">
         <label class="sr" for="ask-q">Type your question</label>
@@ -149,6 +167,15 @@
   host.querySelector('.ask__chips').addEventListener('click', (e) => {
     const b = e.target.closest('.ask__chip');
     if (!b) return;
+    if (b.id === 'ask-toggle') {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      b.textContent = open ? (D.lessLabel || 'Fewer questions') : (D.moreLabel || 'More questions');
+      host.querySelectorAll('.ask__chip[id^="ask-chip-"]').forEach((c) => {
+        if (extra.some((it) => 'ask-chip-' + it.id === c.id)) c.hidden = !open;
+      });
+      return;
+    }
     const item = D.items.find((it) => it.id === b.dataset.id);
     if (item) reply(item, item.question);
   });
