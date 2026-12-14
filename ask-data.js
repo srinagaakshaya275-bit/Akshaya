@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ASK AKSHAYA AI · the preset questions and answers
+   ASK AKSHAI · the preset questions and answers
    --------------------------------------------------------------------------
    No AI service is called. Everything here is written in advance, using only
    facts that are already on the site. Edit this file to change what it says.
@@ -30,9 +30,10 @@ window.ASK = {
     ["2024-09", "2024-12"], ["2024-12", "2025-05"]
   ],
 
-  heading: "Ask Akshaya AI",
-  lede: "Quick answers about my work, taken from this portfolio. Tap a question or type your own.",
-  greeting: "Hi! Pick a question below or type your own, and I'll answer from what's on this site.",
+  botName: "AkshAI",
+  heading: "Ask AkshAI",
+  lede: "Quick answers about my work, taken from this portfolio. Tap a question or type your own. Typos and short forms are fine.",
+  greeting: "Hi, I'm AkshAI! Pick a question below or type your own, and I'll answer from what's on this site.",
   placeholder: "Type your question",
   note: "Answers are written in advance from this site. Nothing you type is sent anywhere.",
   emptyHint: "Type a question, or tap one of the suggestions above.",
@@ -41,11 +42,29 @@ window.ASK = {
   moreLabel: "More questions",
   lessLabel: "Fewer questions",
 
+  /* Short forms people type, turned into the full word before matching.
+     Add your own: left side is what they type, right side is what it means. */
+  shortcuts: {
+    yrs: "years", yr: "year", yrz: "years", yeers: "years", yers: "years", yeras: "years", yeer: "year", exp: "experience", xp: "experience", expr: "experience",
+    u: "you", ur: "your", r: "are", pls: "please", plz: "please", abt: "about",
+    wat: "what", wht: "what", wats: "whats", hw: "how", hv: "have", dont: "do not", cant: "can not",
+    edu: "education", qual: "qualification", quals: "qualification", deg: "degree", uni: "university", clg: "college",
+    lang: "language", langs: "languages", loc: "location", relo: "relocate", wfh: "work from home",
+    np: "notice period", sal: "salary", comp: "compensation", pkg: "package",
+    mgr: "manager", mgmt: "management", mktg: "marketing", mkting: "marketing",
+    insta: "instagram", ig: "instagram", li: "linkedin", yt: "youtube", soc: "social",
+    emal: "email", emial: "email", mial: "email", imail: "email", tem: "team", tems: "teams", teem: "team",
+    mail: "email", mob: "phone", ph: "phone", info: "information", ai: "ai"
+  },
+
+  /* Real words that look like a keyword with a typo, so they are never "corrected" (remove is not remote). */
+  notTypos: ["remove", "removed", "removes", "removal", "even", "never", "caller", "salad"],
+
   items: [
     {
       id: "years",
       question: "How many years of experience do you have?",
-      keywords: ["year", "how long", "how experienced", "tenure", "internship", "full time", "fulltime"],
+      keywords: ["year", "how long", "how experienced", "how much experience", "total experience", "overall experience", "tenure", "internship", "full time", "fulltime"],
       answer: "I have {ft} of full-time experience, since I joined Masai in June 2025. I also have {intern} of internship experience from college. Together that adds up to around 3 years across full-time roles and internships.",
       links: [
         { label: "See my experience", href: "#experience" }
