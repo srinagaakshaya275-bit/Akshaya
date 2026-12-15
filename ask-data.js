@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ASK AKSHAI · the preset questions and answers
+   ASK AKSHAYA AI · the preset questions and answers
    --------------------------------------------------------------------------
    No AI service is called. Everything here is written in advance, using only
    facts that are already on the site. Edit this file to change what it says.
@@ -30,10 +30,10 @@ window.ASK = {
     ["2024-09", "2024-12"], ["2024-12", "2025-05"]
   ],
 
-  botName: "AkshAI",
-  heading: "Ask AkshAI",
+  botName: "Akshaya AI",
+  heading: "Ask Akshaya AI",
   lede: "Quick answers about my work, taken from this portfolio. Tap a question or type your own. Typos and short forms are fine.",
-  greeting: "Hi, I'm AkshAI! Pick a question below or type your own, and I'll answer from what's on this site.",
+  greeting: "Hi! Pick a question below or type your own, and I'll answer from what's on this site.",
   placeholder: "Type your question",
   note: "Answers are written in advance from this site. Nothing you type is sent anywhere.",
   emptyHint: "Type a question, or tap one of the suggestions above.",

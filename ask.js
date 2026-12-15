@@ -1,4 +1,4 @@
-/* Ask AkshAI: preset questions and answers, no backend, no API keys.
+/* Ask Akshaya AI: preset questions and answers, no backend, no API keys.
    Reads ask-data.js (window.ASK) and data.js (window.ARCHIVE). Renders into <section id="ask">. */
 (() => {
   'use strict';
@@ -160,7 +160,7 @@
     const el = document.createElement('div');
     el.className = 'ask__msg ask__msg--ai';
     el.innerHTML = `<span class="ask__av" aria-hidden="true">${BOT}</span>
-      <div class="ask__bubble"><span class="sr">${esc(D.botName || 'AkshAI')}: </span><p>${fill(item.answer)}</p>
+      <div class="ask__bubble"><span class="sr">${esc(D.botName || 'Akshaya AI')}: </span><p>${fill(item.answer)}</p>
       ${item.links && item.links.length ? `<div class="ask__links">${item.links.map(linkHtml).join('')}</div>` : ''}</div>`;
     if (animate) wrapWords(el.querySelector('p'));
     add(el);
@@ -218,7 +218,7 @@
   /* ---------- opening message and a soft reveal on scroll ---------- */
   const hi = document.createElement('div');
   hi.className = 'ask__msg ask__msg--ai';
-  hi.innerHTML = `<span class="ask__av" aria-hidden="true">${BOT}</span><div class="ask__bubble"><span class="sr">${esc(D.botName || 'AkshAI')}: </span><p>${esc(D.greeting)}</p></div>`;
+  hi.innerHTML = `<span class="ask__av" aria-hidden="true">${BOT}</span><div class="ask__bubble"><span class="sr">${esc(D.botName || 'Akshaya AI')}: </span><p>${esc(D.greeting)}</p></div>`;
   log.append(hi);
 
   if ('IntersectionObserver' in window && !calm()) {
