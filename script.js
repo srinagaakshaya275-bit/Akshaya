@@ -199,11 +199,75 @@
   const toolIcon = (t) => t.brand && window.BRAND && window.BRAND[t.brand]
     ? `<svg viewBox="0 0 24 24" aria-hidden="true" class="logo"><path d="${window.BRAND[t.brand]}"/></svg>`
     : `<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[t.glyph] || GLYPH.grid}</svg>`;
+  /* tools as a semicircle of grouped sectors (wide screens); the plain grid above stays for phones */
+  const toolArc = () => {
+    const byName = Object.fromEntries(A.tools.map((t) => [t.name, t]));
+    const groups = (A.toolGroups || []).map((g) => ({ ...g, list: g.tools.map((n) => byName[n]).filter(Boolean) }));
+    const used = new Set(groups.flatMap((g) => g.list.map((t) => t.name)));
+    const rest = A.tools.filter((t) => !used.has(t.name));
+    if (rest.length) groups.push({ name: 'More', desc: 'Other tools I use.', list: rest });
+    if (!groups.length) return '';
+    const N = groups.length, span = 180 / N, CX = 50, CY = 50, rad = (d) => d * Math.PI / 180;
+    const pt = (r, d) => [CX + r * Math.cos(rad(d)), CY + r * Math.sin(rad(d))];
+    const pct = ([x, y]) => `left:${(x).toFixed(2)}%;top:${(y / 54 * 100).toFixed(2)}%`;
+    const wedge = (i) => {
+      const a0 = 180 + i * span + .8, a1 = 180 + (i + 1) * span - .8, [x0, y0] = pt(41, a0), [x1, y1] = pt(41, a1), [x2, y2] = pt(12, a1), [x3, y3] = pt(12, a0);
+      return `<path class="arc__w" data-g="${i}" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A41 41 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A12 12 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z"/>`;
+    };
+    /* place every tile on a ring inside its own sector, then relax until none touch */
+    const RINGS = [19, 25, 31, 37], SZ = 5.2 * 1.3, items = [];
+    groups.forEach((g, i) => g.list.forEach((t, k) => { const a0 = 180 + i * span; items.push({ g: i, t, a0, ideal: a0 + 3.5 + (span - 7) * (k + .5) / g.list.length, p: null }); }));
+    for (let pass = 0; pass < 6; pass++) items.forEach((it) => {
+      let best = null;
+      RINGS.forEach((r) => { const m = Math.asin(Math.min(1, 3.2 / r)) * 180 / Math.PI; for (let aa = it.a0 + m; aa <= it.a0 + span - m; aa += 1.5) {
+        const p = pt(r, aa), d = Math.min(99, ...items.filter((o) => o !== it && o.p).map((o) => Math.hypot(o.p[0] - p[0], o.p[1] - p[1]))), ok = d >= SZ, cost = Math.abs(aa - it.ideal);
+        if (!best || (ok && !best.ok) || (ok === best.ok && (ok ? cost < best.cost : d > best.d))) best = { p, d, ok, cost };
+      } });
+      it.p = best.p;
+    });
+    const body = groups.map((g, i) => {
+      const a0 = 180 + i * span;
+      const tiles = items.filter((it) => it.g === i).map((it) => `<li class="arc__t" style="${pct(it.p)}"><i>${toolIcon(it.t)}</i><span class="sr">${esc(it.t.name)}</span></li>`).join('');
+      const lp = pt(51, a0 + span / 2);
+      return `<div class="arc__g" data-g="${i}"><button type="button" class="arc__b" aria-pressed="false" style="${pct(lp)}">${esc(g.name)}</button><ul class="arc__l" aria-label="${esc(g.name)} tools">${tiles}</ul></div>`;
+    }).join('');
+    return `<div class="arc" data-n="${N}"><div class="arc__stage"><svg class="arc__svg" viewBox="0 0 100 54" aria-hidden="true" focusable="false">${groups.map((_, i) => wedge(i)).join('')}</svg>${body}
+      <div class="arc__hub" aria-hidden="true"><b>${A.tools.length}</b><span>tools</span></div></div>
+      <p class="arc__cap" role="status" aria-live="polite" data-def="Pick a group to see what I use it for."><span>Pick a group to see what I use it for.</span></p></div>`;
+  };
+  /* arc: hover or focus previews a group, click pins it */
+  const arcGroup = (i) => (A.toolGroups || [])[i] || { name: 'More', desc: 'Other tools I use.', tools: A.tools.filter((t) => !(A.toolGroups || []).some((x) => x.tools.includes(t.name))).map((t) => t.name) };
+  const arcShow = (arc, gi) => {
+    const cap = arc.querySelector('.arc__cap');
+    if (gi == null) { delete arc.dataset.sel; cap.innerHTML = `<span>${esc(cap.dataset.def)}</span>`; return; }
+    const g = arcGroup(gi); arc.dataset.sel = gi;
+    cap.innerHTML = `<b>${esc(g.name)}</b> ${esc(g.desc)} <span class="arc__names">${esc(g.tools.join(', '))}</span>`;
+  };
+  const arcRest = (arc) => arcShow(arc, arc.dataset.pin === undefined ? null : arc.dataset.pin);
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.arc__b'); if (!b) return;
+    const arc = b.closest('.arc'), gi = b.closest('.arc__g').dataset.g, on = arc.dataset.pin !== gi;
+    arc.querySelectorAll('.arc__b').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    if (on) { arc.dataset.pin = gi; b.setAttribute('aria-pressed', 'true'); } else delete arc.dataset.pin;
+    arcRest(arc);
+  });
+  document.addEventListener('pointerover', (e) => { const g = e.target.closest && e.target.closest('.arc [data-g]'); if (g) arcShow(g.closest('.arc'), g.dataset.g); });
+  document.addEventListener('pointerout', (e) => { const g = e.target.closest && e.target.closest('.arc [data-g]'); if (g && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.arc [data-g]'))) arcRest(g.closest('.arc')); });
+  document.addEventListener('focusin', (e) => { const g = e.target.closest && e.target.closest('.arc__g'); if (g) arcShow(g.closest('.arc'), g.dataset.g); });
+  document.addEventListener('focusout', (e) => { const g = e.target.closest && e.target.closest('.arc__g'); if (g) arcRest(g.closest('.arc')); });
+  /* liquid glass: a soft light follows the pointer across a card (mouse only, skipped for reduced motion) */
+  if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let raf = 0;
+    document.addEventListener('pointermove', (e) => {
+      const g = e.target.closest && e.target.closest('.glass'); if (!g || raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; const r = g.getBoundingClientRect(); g.style.setProperty('--mx', `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`); g.style.setProperty('--my', `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`); });
+    }, { passive: true });
+  }
   const certs = A.coursework.flatMap((c) => c.items);
   $('#skills').innerHTML = `${head('Skills', 'skills-h', 'What I bring to the table')}
     <div class="sgrid">${A.skillCards.map(scard).join('')}
       <div class="scard glass scard--tools"><div class="scard__h"><span class="card__ico">${icon('wrench')}</span><div><h3>Tools</h3><p>What I work in every day</p></div></div>
-        <ul class="tools">${A.tools.map((t) => `<li><i>${toolIcon(t)}</i>${esc(t.name)}</li>`).join('')}</ul></div>
+        <ul class="tools">${A.tools.map((t) => `<li><i>${toolIcon(t)}</i>${esc(t.name)}</li>`).join('')}</ul>${toolArc()}</div>
     </div>
     <h3 class="sub">Certifications</h3>
     <div class="glass edu2__certs edu2__certs--solo"><ul>${certs.map((c) => { const n = typeof c === 'string' ? c : c.name, u = typeof c === 'string' ? '' : c.url; return u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${icon('award')}${esc(n)}<span class="sr"> (opens certificate)</span></a></li>` : `<li>${icon('award')}${esc(n)}</li>`; }).join('')}</ul></div>
