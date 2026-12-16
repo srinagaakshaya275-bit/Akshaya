@@ -78,7 +78,8 @@ window.ARCHIVE = {
         { label: "Search", icon: "search" }, { label: "AI answers", icon: "chat" },
         { label: "Social", icon: "people" }, { label: "On-ground", icon: "pin" }
       ],
-      loop: "Feedback"
+      loop: "Feedback loop",
+      center: "Keep what works, cut what doesn't."
     },
     principles: [
       "Start with the audience and what they find when they search.",
@@ -145,6 +146,16 @@ window.ARCHIVE = {
     { name: "Google Analytics", brand: "googleanalytics" }, { name: "Semrush", brand: "semrush" }, { name: "Ahrefs", glyph: "search" },
     { name: "HubSpot", brand: "hubspot" },
     { name: "Figma", brand: "figma" }, { name: "CapCut", glyph: "video" }
+  ],
+
+  /* The tool arc in Skills (wide screens). Names must match the `tools` list above. */
+  toolGroups: [
+    { name: "Social", desc: "Planning, publishing and monitoring social channels.", tools: ["Meta Business Suite", "Sprout Social", "Agorapulse", "Hootsuite"] },
+    { name: "Search & SEO", desc: "Keywords, rankings and search visibility.", tools: ["Semrush", "Ahrefs"] },
+    { name: "Analytics", desc: "Tracking traffic, leads and campaign performance.", tools: ["Google Analytics", "Metabase"] },
+    { name: "AI & automation", desc: "Research, drafting and repeatable workflows.", tools: ["ChatGPT", "Claude", "Automation tools"] },
+    { name: "Content & design", desc: "Graphics, short video and editing.", tools: ["Canva", "Figma", "VN", "CapCut"] },
+    { name: "Work & CRM", desc: "Projects, documents and customer records.", tools: ["Notion", "Jira", "Office 365", "CRM tools", "HubSpot"] }
   ],
 
   /* ---------------------------- EXPERIENCE ------------------------------ */

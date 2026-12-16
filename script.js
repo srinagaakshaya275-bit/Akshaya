@@ -62,6 +62,19 @@
 
   /* ---------- about ---------- */
   const ab = A.about;
+  const flow = ab.flow || {};
+  const STEP_NAME = ['Understand', 'Create', 'Execute', 'Measure'];
+  const STEP_ICON = ['search', 'video', 'pin', 'chart'];
+  /* four steps on a ring, clockwise from the top, with arrows between them and dots travelling round */
+  const ringSvg = () => {
+    const cx = 200, cy = 200, R = 140, at = (deg) => [cx + R * Math.cos(deg * Math.PI / 180), cy + R * Math.sin(deg * Math.PI / 180)];
+    const arrows = [315, 45, 135, 225].map((a) => { const [x, y] = at(a); return `<path class="ring__arrow" d="M-6 -5 L3 0 L-6 5" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a + 90})"/>`; }).join('');
+    const nodes = [270, 0, 90, 180].map((a, i) => {
+      const [x, y] = at(a);
+      return `<g class="ring__node" data-i="${i + 1}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="32"/><svg x="${(x - 13).toFixed(1)}" y="${(y - 13).toFixed(1)}" width="26" height="26" viewBox="0 0 24 24">${ICON[STEP_ICON[i]]}</svg><circle class="ring__badge" cx="${(x + 25).toFixed(1)}" cy="${(y - 25).toFixed(1)}" r="11"/><text x="${(x + 25).toFixed(1)}" y="${(y - 25).toFixed(1)}">${i + 1}</text></g>`;
+    }).join('');
+    return `<svg class="ring__svg" viewBox="0 25 400 350" focusable="false"><circle class="ring__track" cx="200" cy="200" r="140"/><circle class="ring__dots" cx="200" cy="200" r="140"/>${arrows}${nodes}<circle class="ring__pulse" r="6"><animateMotion dur="9s" repeatCount="indefinite" path="M340 200 A140 140 0 0 1 60 200 A140 140 0 0 1 340 200"/></circle></svg>`;
+  };
   $('#about').innerHTML = `${head('About', 'about-h', 'A little about me')}
     <div class="about">
       <div class="about__copy">
@@ -72,17 +85,15 @@
     </div>
     <h3 class="sub">How I work</h3>
     <div class="how">
-      <div class="how__intro"><p class="how__title">${esc((ab.flow || {}).title || 'One loop, every project.')}</p><p class="how__text">${esc((ab.flow || {}).text || '')}</p></div>
-      <div class="pipe">
-        <ul class="pipe__in" aria-label="Where every project starts">${((ab.flow || {}).inputs || []).map((x) => `<li><span aria-hidden="true">${icon(x.icon)}</span>${esc(x.label)}</li>`).join('')}</ul>
-        <div class="pipe__funnel" aria-hidden="true"></div>
-        <div class="pipe__body">
-        <ol class="pipe__steps">
-          ${ab.principles.map((p, i) => `<li class="pipe__step"><span class="pipe__node" aria-hidden="true">${icon(['search', 'video', 'pin', 'chart'][i] || 'search')}</span><div><span class="pipe__n">${String(i + 1).padStart(2, '0')}</span><h4>${esc(['Understand', 'Create', 'Execute', 'Measure'][i] || '')}</h4><p>${esc(p)}</p></div></li>`).join('')}
-        </ol>
-        <div class="pipe__loop" aria-hidden="true"><span>${esc((ab.flow || {}).loop || 'Feedback')}</span></div>
-        </div>
+      <div class="how__intro"><p class="how__title">${esc(flow.title || 'One loop, every project.')}</p><p class="how__text">${esc(flow.text || '')}</p></div>
+      <div class="loop">
+        <ul class="loop__in" aria-label="Where every project starts">${(flow.inputs || []).map((x) => `<li><span aria-hidden="true">${icon(x.icon)}</span>${esc(x.label)}</li>`).join('')}</ul>
+        <div class="loop__funnel" aria-hidden="true"></div>
+        <div class="ring" aria-hidden="true">${ringSvg()}<div class="ring__mid"><span>${esc(flow.loop || 'Feedback loop')}</span><b>${esc(flow.center || '')}</b></div></div>
       </div>
+      <ol class="how__steps">
+        ${ab.principles.map((p, i) => `<li><span class="how__ico" aria-hidden="true">${icon(STEP_ICON[i] || 'search')}</span><div><span class="how__n">${String(i + 1).padStart(2, '0')}</span><h4>${esc(STEP_NAME[i] || '')}</h4><p>${esc(p)}</p></div></li>`).join('')}
+      </ol>
     </div>`;
 
   /* ---------- experience ---------- */
