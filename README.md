@@ -40,4 +40,4 @@ Repo → Settings → Pages → Build and deployment → Source: **Deploy from a
 `index.html` has a Content-Security-Policy that only allows this site's own files, Google Fonts, and Google Analytics/Tag Manager. If you add another service (a different analytics tool, an embed), its address must be added to that policy or the browser will block it. Search Console verification by HTML meta tag needs no change.
 
 ## After you edit a file
-The page links its files as `styles.css?v=2026121502`, `data.js?v=2026121502` and so on. When you change any of them, change that number in `index.html` (for example to today's date) so visitors' browsers fetch the new copy instead of an old cached one.
+The page links its files as `styles.css?v=2026121601`, `data.js?v=2026121601` and so on. When you change any of them, change that number in `index.html` (for example to today's date) so visitors' browsers fetch the new copy instead of an old cached one.

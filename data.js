@@ -70,6 +70,16 @@ window.ARCHIVE = {
       { title: "Community Management", text: "Managing student communities.", icon: "people" },
       { title: "Offline & Events", text: "Hackathons, on-ground events and BTL marketing.", icon: "pin" }
     ],
+    /* The "How I work" pipe. `inputs` are the four starting points in the funnel. */
+    flow: {
+      title: "One loop, every project.",
+      text: "Every project runs through the same four steps, and what I measure goes straight back into the next one.",
+      inputs: [
+        { label: "Search", icon: "search" }, { label: "AI answers", icon: "chat" },
+        { label: "Social", icon: "people" }, { label: "On-ground", icon: "pin" }
+      ],
+      loop: "Feedback"
+    },
     principles: [
       "Start with the audience and what they find when they search.",
       "Turn insights into content, creator briefs and campaigns.",

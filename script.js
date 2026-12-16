@@ -71,7 +71,19 @@
       <ul class="cards">${ab.cards.map((c) => `<li class="card glass"><span class="card__ico">${icon(c.icon)}</span><div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div></li>`).join('')}</ul>
     </div>
     <h3 class="sub">How I work</h3>
-    <ol class="how">${ab.principles.map((p, i) => `<li class="glass"><span class="how__n">${String(i + 1).padStart(2, '0')}</span><h4>${esc(['Understand', 'Create', 'Execute', 'Measure'][i] || '')}</h4><p>${esc(p)}</p></li>`).join('')}</ol>`;
+    <div class="how">
+      <div class="how__intro"><p class="how__title">${esc((ab.flow || {}).title || 'One loop, every project.')}</p><p class="how__text">${esc((ab.flow || {}).text || '')}</p></div>
+      <div class="pipe">
+        <ul class="pipe__in" aria-label="Where every project starts">${((ab.flow || {}).inputs || []).map((x) => `<li><span aria-hidden="true">${icon(x.icon)}</span>${esc(x.label)}</li>`).join('')}</ul>
+        <div class="pipe__funnel" aria-hidden="true"></div>
+        <div class="pipe__body">
+        <ol class="pipe__steps">
+          ${ab.principles.map((p, i) => `<li class="pipe__step"><span class="pipe__node" aria-hidden="true">${icon(['search', 'video', 'pin', 'chart'][i] || 'search')}</span><div><span class="pipe__n">${String(i + 1).padStart(2, '0')}</span><h4>${esc(['Understand', 'Create', 'Execute', 'Measure'][i] || '')}</h4><p>${esc(p)}</p></div></li>`).join('')}
+        </ol>
+        <div class="pipe__loop" aria-hidden="true"><span>${esc((ab.flow || {}).loop || 'Feedback')}</span></div>
+        </div>
+      </div>
+    </div>`;
 
   /* ---------- experience ---------- */
   const full = A.roles.filter((r) => r.type === 'full-time').reverse();
@@ -190,6 +202,9 @@
   $('#mail-addr').href = `mailto:${A.meta.email}`;
   $('#mail-addr').textContent = A.meta.email;
   $('#hero-linkedin').href = A.meta.linkedin;
+  $('#foot-email').href = `mailto:${A.meta.email}`; $('#foot-email').textContent = A.meta.email;
+  $('#foot-linkedin').href = A.meta.linkedin;
+  $('#foot-resume').href = A.meta.resume;
 
   $('#link-email').href = `mailto:${A.meta.email}`;
   if (A.meta.googleForm) { const f = $('#link-form'); f.href = A.meta.googleForm; f.hidden = false; }
