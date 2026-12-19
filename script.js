@@ -87,8 +87,6 @@
     <div class="how">
       <div class="how__intro"><p class="how__title">${esc(flow.title || 'One loop, every project.')}</p><p class="how__text">${esc(flow.text || '')}</p></div>
       <div class="loop">
-        <ul class="loop__in" aria-label="Where every project starts">${(flow.inputs || []).map((x) => `<li><span aria-hidden="true">${icon(x.icon)}</span>${esc(x.label)}</li>`).join('')}</ul>
-        <div class="loop__funnel" aria-hidden="true"></div>
         <div class="ring" aria-hidden="true">${ringSvg()}<div class="ring__mid"><span>${esc(flow.loop || 'Feedback loop')}</span><b>${esc(flow.center || '')}</b></div></div>
       </div>
       <ol class="how__steps">
@@ -206,36 +204,36 @@
     const groups = (A.toolGroups || []).map((g) => ({ ...g, list: g.tools.map((n) => byName[n]).filter(Boolean) }));
     const used = new Set(groups.flatMap((g) => g.list.map((t) => t.name)));
     const rest = A.tools.filter((t) => !used.has(t.name));
-    if (rest.length) groups.push({ name: 'More', desc: 'Other tools I use.', list: rest });
+    if (rest.length) groups.push({ name: 'More', list: rest });
     if (!groups.length) return '';
-    const N = groups.length, span = 180 / N, CX = 50, CY = 50, rad = (d) => d * Math.PI / 180;
+    const N = groups.length, W = groups.reduce((a, g) => a + Math.max(g.list.length, 3), 0); let acc = 180; groups.forEach((g) => { g.a0 = acc; g.span = 180 * Math.max(g.list.length, 3) / W; acc += g.span; }); const CX = 50, CY = 50, rad = (d) => d * Math.PI / 180;
     const pt = (r, d) => [CX + r * Math.cos(rad(d)), CY + r * Math.sin(rad(d))];
     const pct = ([x, y]) => `left:${(x).toFixed(2)}%;top:${(y / 54 * 100).toFixed(2)}%`;
     const wedge = (i) => {
-      const a0 = 180 + i * span + .8, a1 = 180 + (i + 1) * span - .8, [x0, y0] = pt(41, a0), [x1, y1] = pt(41, a1), [x2, y2] = pt(10, a1), [x3, y3] = pt(10, a0);
-      return `<path class="arc__w" data-g="${i}" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A41 41 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A10 10 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z"/>`;
+      const a0 = groups[i].a0 + .8, a1 = groups[i].a0 + groups[i].span - .8, [x0, y0] = pt(44, a0), [x1, y1] = pt(44, a1), [x2, y2] = pt(9, a1), [x3, y3] = pt(9, a0);
+      return `<path class="arc__w" data-g="${i}" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A44 44 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A9 9 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z"/>`;
     };
     /* place every tile inside its own sector (corners included), then relax until none touch; keep the best of a few starts */
-    const HALF = 2.4, DIAG = HALF * 1.42, R0 = 10 + DIAG + .4, R1 = 41 - DIAG - .4, SZ = 5.8, items = [];
-    groups.forEach((g, i) => g.list.forEach((t, k) => { const a0 = 180 + i * span, n = g.list.length; items.push({ g: i, t, a0, ideal: a0 + span * (k + .5) / n, rid: R0 + (R1 - R0) * ((k % 3) + .5) / 3, p: null }); }));
+    const HALF = 2.2, DIAG = HALF * 1.42, R0 = 9 + DIAG + .4, R1 = 44 - DIAG - .4, SZ = 4.8, items = [];
+    groups.forEach((g, i) => g.list.forEach((t, k) => { const a0 = g.a0, n = g.list.length; items.push({ g: i, t, a0, span: g.span, ideal: a0 + g.span * (k + .5) / n, rid: R0 + (R1 - R0) * ((k % 3) + .5) / 3, p: null }); }));
     const solve = (order) => {
       items.forEach((it) => { it.p = null; });
       for (let pass = 0; pass < 12; pass++) order.forEach((it) => {
         let best = null;
         for (let r = R0; r <= R1 + .01; r += 1) {
           const m = Math.asin(Math.min(1, (DIAG + .5) / r)) * 180 / Math.PI;
-          for (let aa = it.a0 + m; aa <= it.a0 + span - m + .01; aa += 1) {
+          for (let aa = it.a0 + m; aa <= it.a0 + it.span - m + .01; aa += 1) {
             const p = pt(r, aa), d = Math.min(99, ...items.filter((o) => o !== it && o.p).map((o) => Math.hypot(o.p[0] - p[0], o.p[1] - p[1]))), ok = d >= SZ, cost = Math.abs(aa - it.ideal) / 6 + Math.abs(r - it.rid) / 8;
             if (!best || (ok && !best.ok) || (ok === best.ok && (ok ? cost < best.cost : d > best.d))) best = { p, d, ok, cost };
           }
         }
         it.p = best && best.p;
       });
-      let worst = 99; items.forEach((it) => items.forEach((o) => { if (o !== it) worst = Math.min(worst, Math.hypot(o.p[0] - it.p[0], o.p[1] - it.p[1])); }));
+      let worst = 99; items.forEach((it) => items.forEach((o) => { if (o !== it) worst = Math.min(worst, Math.max(Math.abs(o.p[0] - it.p[0]), Math.abs(o.p[1] - it.p[1]))); }));
       return worst;
     };
     let bestScore = -1, bestPos = null, seed = 7;
-    for (let attempt = 0; attempt < 14 && bestScore < SZ; attempt++) {
+    for (let attempt = 0; attempt < 60 && bestScore < SZ; attempt++) {
       const order = items.slice();
       if (attempt) for (let i = order.length - 1; i > 0; i--) { seed = (seed * 9301 + 49297) % 233280; const j = Math.floor(seed / 233280 * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
       const sc = solve(order);
@@ -243,22 +241,22 @@
     }
     items.forEach((it, i) => { it.p = bestPos[i]; });
     const body = groups.map((g, i) => {
-      const a0 = 180 + i * span;
+      const a0 = g.a0, span = g.span;
       const tiles = items.filter((it) => it.g === i).map((it) => `<li class="arc__t" style="${pct(it.p)}"><i>${toolIcon(it.t)}</i><span class="sr">${esc(it.t.name)}</span></li>`).join('');
-      const lp = pt(51, a0 + span / 2);
+      const lp = pt(53, a0 + span / 2);
       return `<div class="arc__g" data-g="${i}"><button type="button" class="arc__b" aria-pressed="false" style="${pct(lp)}">${esc(g.name)}</button><ul class="arc__l" aria-label="${esc(g.name)} tools">${tiles}</ul></div>`;
     }).join('');
     return `<div class="arc" data-n="${N}"><div class="arc__stage"><svg class="arc__svg" viewBox="0 0 100 54" aria-hidden="true" focusable="false">${groups.map((_, i) => wedge(i)).join('')}</svg>${body}
-      <div class="arc__hub" aria-hidden="true"><span>Tools I work with</span></div></div>
-      <p class="arc__cap" role="status" aria-live="polite" data-def="Pick a group to see what I use it for."><span>Pick a group to see what I use it for.</span></p></div>`;
+      </div>
+      <p class="arc__cap" role="status" aria-live="polite" data-def="Hover or tap a group to see its tools."><span>Hover or tap a group to see its tools.</span></p></div>`;
   };
   /* arc: hover or focus previews a group, click pins it */
-  const arcGroup = (i) => (A.toolGroups || [])[i] || { name: 'More', desc: 'Other tools I use.', tools: A.tools.filter((t) => !(A.toolGroups || []).some((x) => x.tools.includes(t.name))).map((t) => t.name) };
+  const arcGroup = (i) => (A.toolGroups || [])[i] || { name: 'More', tools: A.tools.filter((t) => !(A.toolGroups || []).some((x) => x.tools.includes(t.name))).map((t) => t.name) };
   const arcShow = (arc, gi) => {
     const cap = arc.querySelector('.arc__cap');
     if (gi == null) { delete arc.dataset.sel; cap.innerHTML = `<span>${esc(cap.dataset.def)}</span>`; return; }
     const g = arcGroup(gi); arc.dataset.sel = gi;
-    cap.innerHTML = `<b>${esc(g.name)}</b> ${esc(g.desc)} <span class="arc__names">${esc(g.tools.join(', '))}</span>`;
+    cap.innerHTML = `<b>${esc(g.name)}:</b> (${esc(g.tools.join(', '))})`;
   };
   const arcRest = (arc) => arcShow(arc, arc.dataset.pin === undefined ? null : arc.dataset.pin);
   document.addEventListener('click', (e) => {
@@ -272,14 +270,6 @@
   document.addEventListener('pointerout', (e) => { const g = e.target.closest && e.target.closest('.arc [data-g]'); if (g && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.arc [data-g]'))) arcRest(g.closest('.arc')); });
   document.addEventListener('focusin', (e) => { const g = e.target.closest && e.target.closest('.arc__g'); if (g) arcShow(g.closest('.arc'), g.dataset.g); });
   document.addEventListener('focusout', (e) => { const g = e.target.closest && e.target.closest('.arc__g'); if (g) arcRest(g.closest('.arc')); });
-  /* liquid glass: a soft light follows the pointer across a card (mouse only, skipped for reduced motion) */
-  if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let raf = 0;
-    document.addEventListener('pointermove', (e) => {
-      const g = e.target.closest && e.target.closest('.glass'); if (!g || raf) return;
-      raf = requestAnimationFrame(() => { raf = 0; const r = g.getBoundingClientRect(); g.style.setProperty('--mx', `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`); g.style.setProperty('--my', `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`); });
-    }, { passive: true });
-  }
   const certs = A.coursework.flatMap((c) => c.items);
   $('#skills').innerHTML = `${head('Skills', 'skills-h', 'What I bring to the table')}
     <div class="sgrid">${A.skillCards.map(scard).join('')}
