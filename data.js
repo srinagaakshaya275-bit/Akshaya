@@ -17,7 +17,7 @@ window.ARCHIVE = {
     name: "Akshaya Reddy",
     positioning: "Associate Marketing Manager at Masai",
     focus: "ORM, AEO, creator partnerships, social and on-ground marketing",
-    intro: "I make brands look right wherever people check them, from Google and AI answers to the feed and the campus floor.",
+    intro: "",
     location: "Bengaluru, India",
     updated: "13 November 2026",
     email: "srinagaakshaya275@gmail.com",
@@ -33,10 +33,9 @@ window.ARCHIVE = {
   /* Photo in the hero pill. Replace assets/portrait.jpg, or set src to "" to hide the photo. */
   portrait: { src: "assets/portrait.jpg", alt: "Akshaya Reddy" },
 
-  /* Hero headline. `lead` is white, `accent` is blue. */
+  /* Hero headline: white, with *words between stars* in blue. */
   hero: {
-    lead: "Marketing that",
-    accent: "shows up in metrics, and in AI answers."
+    lead: "Marketing that shows up in *metrics*, and in *AI answers*."
   },
 
   /* Follower growth, used by the hero card and the Impact charts. from/to are in thousands. */
@@ -182,14 +181,13 @@ window.ARCHIVE = {
     eyebrow: "FAQ",
     title: "What people ask",
     accent: "before hiring.",
-    lede: "Short answers. The long ones happen on a call.",
     items: [
-      { q: "What roles are you open to?", a: "Full-time marketing roles and projects in ORM, AEO, creators and social.", href: "#contact", link: "Get in touch" },
-      { q: "Where are you based, and can you relocate?", a: "Bengaluru, India. Open to relocating, remote or hybrid." },
-      { q: "How much experience do you have?", a: "About {ft} full-time at Masai, plus about 1.8 years of internships.", href: "#experience", link: "See experience" },
-      { q: "What is AEO?", a: "Answer engine optimisation: shaping what AI answers say about a brand, so they are accurate and positive.", open: "CF-001", link: "Read the AI case study" },
-      { q: "How do you measure creator campaigns?", a: "Against bookings and registrations, not just views. The AI case study tracked 1,000+ bookings and 100+ registrations from 400+ creator videos.", open: "CF-001", link: "See the results" },
-      { q: "Have you managed teams or agencies?", a: "Yes. I have managed a team and worked with agencies and vendors." }
+      { q: "What roles are you open to?", a: "I'm open to full-time marketing roles and to projects. My focus is ORM, AEO, creator partnerships and social, with on-ground campaigns when they fit. If you have a role or a brief in mind, the quickest route is the contact form below.", href: "#contact", link: "Get in touch" },
+      { q: "Where are you based, and can you relocate?", a: "I'm based in Bengaluru, India. I'm open to relocating, and equally happy with a remote or hybrid setup, depending on what the role needs." },
+      { q: "How much experience do you have?", a: "About {ft} full-time at Masai, where I moved from Marketing Operations Specialist to Associate Marketing Manager in April 2026. Before that, about 1.8 years of internships.", href: "#experience", link: "See experience" },
+      { q: "What is AEO?", a: "AEO, or answer engine optimisation, is shaping what AI tools like Google's AI Overviews say about a brand, so the answers are accurate and positive. AI answers summarise what the web already says, so the work is changing the sources, such as creator videos, Reddit and Quora.", open: "CF-001", link: "Read the AI case study" },
+      { q: "How do you measure creator campaigns?", a: "By what they drive: bookings and registrations, not just views. In the AI case study, 400+ creator videos went live and the program brought 1,000+ bookings and 100+ registrations, with sentiment tracked weekly and reported monthly.", open: "CF-001", link: "See the results" },
+      { q: "Have you managed teams or agencies?", a: "Yes. I've managed a team and worked with agencies and vendors, including sourcing and negotiating with creators and channels, briefing creatives and reviewing scripts before they went live." }
     ]
   },
 
@@ -388,6 +386,21 @@ window.ARCHIVE = {
       deliverables: ["[Deliverables]"],
       visuals: [], visualHints: ["Campaign creative"], video: "",
       outcome: [{ value: "2.6K", label: "Visitors" }],
+      learnings: ["[What you learned]"]
+    },
+    {
+      id: "CF-004", layout: "text", type: "campaigns", filedUnder: "Growth campaign",
+      title: "Masai Unlimited", year: "2025–26", years: [2025, 2026],
+      role: "Campaign owner", roleIds: [],
+      skills: ["campaign", "copy"],
+      summary: "Telegram and WhatsApp channel campaign: sourcing, negotiation, copy, creatives.",
+      challenge: "[The challenge]",
+      objective: "[The objective]",
+      strategy: "Telegram and WhatsApp channels as the main acquisition route.",
+      execution: ["Sourced and negotiated with channels.", "Wrote copy; briefed creatives."],
+      deliverables: ["[Deliverables]"],
+      visuals: [], visualHints: [], video: "",
+      outcome: [{ value: "1,606", label: "Paid in 2 months" }],
       learnings: ["[What you learned]"]
     },
     {

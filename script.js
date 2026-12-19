@@ -2,7 +2,9 @@
 (() => {
   'use strict';
   const A = window.ARCHIVE;
-  const $ = (s, r = document) => r.querySelector(s);
+  const CASE_PAGE = document.body.dataset.page === 'case';
+  /* on the case-study page most home sections don't exist: hand back a throw-away element so the shared code runs harmlessly */
+  const $ = (s, r = document) => r.querySelector(s) || (CASE_PAGE && r === document ? document.createElement('div') : null);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js');
@@ -40,8 +42,8 @@
 
   /* ---------- hero ---------- */
   const H = A.hero;
-  $('#hero-h').innerHTML = `${esc(H.lead)} <span>${esc(H.accent)}</span>`;
-  $('#hero-intro').textContent = A.meta.intro;
+  $('#hero-h').innerHTML = esc(H.lead).replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>');
+  if (A.meta.intro) $('#hero-intro').textContent = A.meta.intro; else $('#hero-intro').hidden = true;
   $('#hero-who').innerHTML = `${A.portrait && A.portrait.src ? `<img class="avatar" src="${esc(A.portrait.src)}" alt="${esc(A.portrait.alt || A.meta.name)}" width="72" height="72">` : ''}<span><b>${esc(A.meta.name)}</b>${esc(A.meta.positioning)}</span>`;
   $('#hero-resume').href = A.meta.resume;
 
@@ -65,16 +67,6 @@
   const flow = ab.flow || {};
   const STEP_NAME = ['Understand', 'Create', 'Execute', 'Measure'];
   const STEP_ICON = ['search', 'video', 'pin', 'chart'];
-  /* four steps on a ring, clockwise from the top, with arrows between them and dots travelling round */
-  const ringSvg = () => {
-    const cx = 200, cy = 200, R = 140, at = (deg) => [cx + R * Math.cos(deg * Math.PI / 180), cy + R * Math.sin(deg * Math.PI / 180)];
-    const arrows = [315, 45, 135, 225].map((a) => { const [x, y] = at(a); return `<path class="ring__arrow" d="M-6 -5 L3 0 L-6 5" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a + 90})"/>`; }).join('');
-    const nodes = [270, 0, 90, 180].map((a, i) => {
-      const [x, y] = at(a);
-      return `<g class="ring__node" data-i="${i + 1}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="32"/><svg x="${(x - 13).toFixed(1)}" y="${(y - 13).toFixed(1)}" width="26" height="26" viewBox="0 0 24 24">${ICON[STEP_ICON[i]]}</svg><circle class="ring__badge" cx="${(x + 25).toFixed(1)}" cy="${(y - 25).toFixed(1)}" r="11"/><text x="${(x + 25).toFixed(1)}" y="${(y - 25).toFixed(1)}">${i + 1}</text></g>`;
-    }).join('');
-    return `<svg class="ring__svg" viewBox="0 25 400 350" focusable="false"><circle class="ring__track" cx="200" cy="200" r="140"/><circle class="ring__dots" cx="200" cy="200" r="140"/>${arrows}${nodes}<circle class="ring__pulse" r="6"><animateMotion dur="9s" repeatCount="indefinite" path="M340 200 A140 140 0 0 1 60 200 A140 140 0 0 1 340 200"/></circle></svg>`;
-  };
   $('#about').innerHTML = `${head('About', 'about-h', 'A little about me')}
     <div class="about">
       <div class="about__copy">
@@ -88,11 +80,8 @@
   $('#how').innerHTML = `${head('Process', 'how-h', 'How I work')}
     <div class="how">
       <div class="how__intro"><p class="how__title">${esc(flow.title || 'One loop, every project.')}</p><p class="how__text">${esc(flow.text || '')}</p></div>
-      <div class="loop">
-        <div class="ring" aria-hidden="true">${ringSvg()}<div class="ring__mid"><span>${esc(flow.loop || 'Feedback loop')}</span><b>${esc(flow.center || '')}</b></div></div>
-      </div>
-      <ol class="how__steps">
-        ${ab.principles.map((p, i) => `<li><span class="how__ico" aria-hidden="true">${icon(STEP_ICON[i] || 'search')}</span><div><span class="how__n">${String(i + 1).padStart(2, '0')}</span><h4>${esc(STEP_NAME[i] || '')}</h4><p>${esc(p)}</p></div></li>`).join('')}
+      <ol class="how__cards">
+        ${ab.principles.map((p, i) => `<li class="how__card glass"><span class="how__ico" aria-hidden="true">${icon(STEP_ICON[i] || 'search')}</span><span class="how__n">${String(i + 1).padStart(2, '0')}</span><h4>${esc(STEP_NAME[i] || '')}</h4><p>${esc(p)}</p></li>`).join('')}
       </ol>
     </div>`;
 
@@ -101,7 +90,7 @@
   const PB = A.problems;
   if (PB && PB.items && PB.items.length) {
     $('#problems').innerHTML = `${head(esc(PB.eyebrow), 'problems-h', esc(PB.title))}
-      <ul class="probs">${PB.items.map((p, i) => `<li class="prob glass rv"><span class="prob__n">${String(i + 1).padStart(2, '0')}</span><span class="prob__ico" aria-hidden="true">${icon(p.icon)}</span>
+      <ul class="probs">${PB.items.map((p, i) => `<li class="prob glass"><span class="prob__n">${String(i + 1).padStart(2, '0')}</span><span class="prob__ico" aria-hidden="true">${icon(p.icon)}</span>
         <h3>${esc(p.problem)}</h3><p class="prob__sees">${esc(p.sees)}</p>
         <p class="prob__first"><span>My first step</span>${esc(p.first)}</p></li>`).join('')}</ul>
       <p class="probs__cta">Recognise one of these? <a href="#contact">Tell me about it</a></p>`;
@@ -152,7 +141,7 @@
       <p class="eyebrow">${esc(typeName(p.type))}</p>
       <h3>${ph(p.title)}</h3><p class="pcard__sum">${ph(p.headline || p.summary)}</p>
       <div class="tiles tiles--col">${(p.cardStats || p.outcome).slice(0, 3).map((o) => stat(o, 'tile--row')).join('')}</div>
-      <a class="more" href="#" data-open="${id}">Read the file <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="more" href="case.html?id=${id}">Read the file <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </article>`;
   };
   $('#impact').innerHTML = `${head('Impact', 'impact-h', 'Work that moved the numbers')}
@@ -162,10 +151,7 @@
   /* ---------- project dialog ---------- */
   const dlg = $('#rec'); let opener = null;
   const list = (a) => `<ul>${a.map((x) => `<li>${ph(x)}</li>`).join('')}</ul>`;
-  const open = (id, from) => {
-    const p = byId(id); if (!p) return; opener = from || null;
-    $('#rec-inner').innerHTML = `<button type="button" class="rec__close" data-close aria-label="Close">×</button>
-      <p class="eyebrow">${esc(typeName(p.type))}</p><h2 id="rec-title">${ph(p.title)}</h2><p class="lede lede--result">${ph(p.headline || '[One sentence: what changed because of this work]')}</p>
+  const projectHtml = (p, hd = 'h2') => `<p class="eyebrow">${esc(typeName(p.type))}</p><${hd} id="rec-title">${ph(p.title)}</${hd}><p class="lede lede--result">${ph(p.headline || '[One sentence: what changed because of this work]')}</p>
       <div class="tiles">${p.outcome.map((o) => stat(o)).join('')}</div>
       <dl class="rec__dl rec__dl--top">
         <dt>Before and after</dt><dd>${ph(p.baseline || '[Where it started, and where it ended up]')}</dd>
@@ -188,11 +174,8 @@
       </dl>
       <ul class="tags">${p.skills.map((s) => `<li>${esc(skillName[s])}</li>`).join('')}</ul>
       <div class="rec__cta"><p>Want something like this?</p><a class="btn btn--primary" href="mailto:${esc(A.meta.email)}?subject=${encodeURIComponent('Something like: ' + (p.title || p.name || ''))}">Email me</a></div>`;
-    if (!dlg.open) dlg.showModal();
-  };
+
   document.addEventListener('click', (e) => {
-    const o = e.target.closest('[data-open]');
-    if (o) { e.preventDefault(); open(o.dataset.open, o); return; }
     if (e.target.closest('[data-close]') || e.target === dlg) dlg.close();
   });
   dlg.addEventListener('close', () => { if (opener) opener.focus(); opener = null; });
@@ -220,40 +203,36 @@
     const rest = A.tools.filter((t) => !used.has(t.name));
     if (rest.length) groups.push({ name: 'More', list: rest });
     if (!groups.length) return '';
-    const N = groups.length, W = groups.reduce((a, g) => a + Math.max(g.list.length, 3), 0); let acc = 180; groups.forEach((g) => { g.a0 = acc; g.span = 180 * Math.max(g.list.length, 3) / W; acc += g.span; }); const CX = 50, CY = 50, rad = (d) => d * Math.PI / 180;
+    const N = groups.length, W = groups.reduce((a, g) => a + g.list.length + 6, 0); let acc = 180; groups.forEach((g) => { g.a0 = acc; g.span = 180 * (g.list.length + 6) / W; acc += g.span; }); const CX = 50, CY = 50, rad = (d) => d * Math.PI / 180;
     const pt = (r, d) => [CX + r * Math.cos(rad(d)), CY + r * Math.sin(rad(d))];
     const pct = ([x, y]) => `left:${(x).toFixed(2)}%;top:${(y / 54 * 100).toFixed(2)}%`;
     const wedge = (i) => {
-      const a0 = groups[i].a0 + .8, a1 = groups[i].a0 + groups[i].span - .8, [x0, y0] = pt(44, a0), [x1, y1] = pt(44, a1), [x2, y2] = pt(9, a1), [x3, y3] = pt(9, a0);
-      return `<path class="arc__w" data-g="${i}" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A44 44 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A9 9 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z"/>`;
+      const a0 = groups[i].a0 + .8, a1 = groups[i].a0 + groups[i].span - .8, [x0, y0] = pt(44, a0), [x1, y1] = pt(44, a1), [x2, y2] = pt(7, a1), [x3, y3] = pt(7, a0);
+      return `<path class="arc__w" data-g="${i}" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A44 44 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A7 7 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z"/>`;
     };
-    /* place every tile inside its own sector (corners included), then relax until none touch; keep the best of a few starts */
-    const HALF = 2.2, DIAG = HALF * 1.42, R0 = 9 + DIAG + .4, R1 = 44 - DIAG - .4, SZ = 4.8, items = [];
-    groups.forEach((g, i) => g.list.forEach((t, k) => { const a0 = g.a0, n = g.list.length; items.push({ g: i, t, a0, span: g.span, ideal: a0 + g.span * (k + .5) / n, rid: R0 + (R1 - R0) * ((k % 3) + .5) / 3, p: null }); }));
-    const solve = (order) => {
-      items.forEach((it) => { it.p = null; });
-      for (let pass = 0; pass < 12; pass++) order.forEach((it) => {
-        let best = null;
-        for (let r = R0; r <= R1 + .01; r += 1) {
-          const m = Math.asin(Math.min(1, (DIAG + .5) / r)) * 180 / Math.PI;
-          for (let aa = it.a0 + m; aa <= it.a0 + it.span - m + .01; aa += 1) {
-            const p = pt(r, aa), d = Math.min(99, ...items.filter((o) => o !== it && o.p).map((o) => Math.hypot(o.p[0] - p[0], o.p[1] - p[1]))), ok = d >= SZ, cost = Math.abs(aa - it.ideal) / 6 + Math.abs(r - it.rid) / 8;
-            if (!best || (ok && !best.ok) || (ok === best.ok && (ok ? cost < best.cost : d > best.d))) best = { p, d, ok, cost };
-          }
-        }
-        it.p = best && best.p;
+    /* tidy rows: tiles sit on concentric rings, evenly spaced along each ring and centred in their slice */
+    const HALF = 2.3, DIAG = HALF * 1.42, RIN = 7, ROUT = 44, R0 = RIN + DIAG + .6, R1 = ROUT - DIAG - .6, SZ = HALF * 2 + 1.1, items = [];
+    groups.forEach((g, i) => {
+      const n = g.list.length;
+      const marg = (r) => Math.asin(Math.min(1, (DIAG + .4) / r)) * 180 / Math.PI;
+      const cap = (r) => { const room = (g.span - 2 * marg(r)) * Math.PI / 180 * r; return room < 0 ? 0 : 1 + Math.floor(room / SZ); };
+      let plan = null;
+      for (let c = 1; c <= 6 && !plan; c++) {
+        const radii = c === 1 ? [(R0 + R1) / 2] : Array.from({ length: c }, (_, k) => R0 + (R1 - R0) * k / (c - 1));
+        if (c > 1 && (R1 - R0) / (c - 1) < SZ) break;
+        const caps = radii.map(cap);
+        if (caps.reduce((x, y) => x + y, 0) < n) continue;
+        const tot = caps.reduce((x, y) => x + y, 0), counts = caps.map((x) => Math.min(x, Math.round(n * x / tot)));
+        for (let guard = 0; guard < 99; guard++) { const sum = counts.reduce((x, y) => x + y, 0); if (sum === n) break; if (sum > n) { counts[counts.indexOf(Math.max(...counts))]--; } else { const sp = counts.map((x, j) => caps[j] - x), k = sp.indexOf(Math.max(...sp)); counts[k]++; } }
+        plan = { radii, counts };
+      }
+      if (!plan) { const radii = [R0, (R0 + R1) / 2, R1]; plan = { radii, counts: radii.map((_, k) => Math.floor(n / 3) + (k < n % 3 ? 1 : 0)) }; }
+      let idx = 0;
+      plan.radii.slice().reverse().forEach((r, kk) => {
+        const k = plan.radii.length - 1 - kk, cnt = plan.counts[k], m = Math.asin(Math.min(1, (DIAG + .5) / r)) * 180 / Math.PI;
+        for (let j = 0; j < cnt; j++) { const ang = cnt === 1 ? g.a0 + g.span / 2 : g.a0 + m + (g.span - 2 * m) * j / (cnt - 1); items.push({ g: i, t: g.list[idx++], p: pt(r, ang) }); }
       });
-      let worst = 99; items.forEach((it) => items.forEach((o) => { if (o !== it) worst = Math.min(worst, Math.max(Math.abs(o.p[0] - it.p[0]), Math.abs(o.p[1] - it.p[1]))); }));
-      return worst;
-    };
-    let bestScore = -1, bestPos = null, seed = 7;
-    for (let attempt = 0; attempt < 60 && bestScore < SZ; attempt++) {
-      const order = items.slice();
-      if (attempt) for (let i = order.length - 1; i > 0; i--) { seed = (seed * 9301 + 49297) % 233280; const j = Math.floor(seed / 233280 * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-      const sc = solve(order);
-      if (sc > bestScore) { bestScore = sc; bestPos = items.map((it) => it.p); }
-    }
-    items.forEach((it, i) => { it.p = bestPos[i]; });
+    });
     const body = groups.map((g, i) => {
       const a0 = g.a0, span = g.span;
       const tiles = items.filter((it) => it.g === i).map((it) => `<li class="arc__t" style="${pct(it.p)}"><i>${toolIcon(it.t)}</i><span class="sr">${esc(it.t.name)}</span></li>`).join('');
@@ -343,9 +322,9 @@
     const ftText = (() => { if (ftMonths < 12) return ftMonths + (ftMonths === 1 ? ' month' : ' months'); const y = Math.round(ftMonths / 6) / 2; return y + (y === 1 ? ' year' : ' years'); })();
     const items = FQ.items.map((f) => ({ ...f, a: f.a.replace('{ft}', ftText) }));
     const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-    $('#faq').innerHTML = `<div class="faqs"><header class="faqs__head"><p class="eyebrow">${esc(FQ.eyebrow)}</p><h2 id="faq-h">${esc(FQ.title)} <em>${esc(FQ.accent || '')}</em></h2>${FQ.lede ? `<p class="lede">${esc(FQ.lede)}</p>` : ''}</header>
+    $('#faq').innerHTML = `<div class="faqs"><header class="faqs__head"><p class="eyebrow">${esc(FQ.eyebrow)}</p><h2 id="faq-h">${esc(FQ.title)} <em>${esc(FQ.accent || '')}</em></h2></header>
       <div class="faq">${items.map((f) => `<details class="faq__i"><summary>${esc(f.q)}<i aria-hidden="true"></i></summary>
-        <div class="faq__a"><p>${esc(f.a)}</p>${f.open ? `<a class="more" href="#" data-open="${esc(f.open)}">${esc(f.link)} ${arrow}</a>` : f.href ? `<a class="more" href="${esc(f.href)}">${esc(f.link)} ${arrow}</a>` : ''}</div></details>`).join('')}</div></div>`;
+        <div class="faq__a"><p>${esc(f.a)}</p>${f.open ? `<a class="more" href="case.html?id=${esc(f.open)}">${esc(f.link)} ${arrow}</a>` : f.href ? `<a class="more" href="${esc(f.href)}">${esc(f.link)} ${arrow}</a>` : ''}</div></details>`).join('')}</div></div>`;
     const ld = document.createElement('script'); ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
     document.head.appendChild(ld);
@@ -357,7 +336,7 @@
   if (posts.length) {
     const sec = $('#blog'); sec.hidden = false;
     sec.innerHTML = `${head(esc(BL.eyebrow || 'Notes'), 'blog-h', esc(BL.title || 'Notes'), esc(BL.lede || ''))}
-      <div class="posts">${posts.map((p, i) => `<article class="post glass rv"><p class="post__meta"><span>${esc(p.tag || '')}</span><time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></p>
+      <div class="posts">${posts.map((p, i) => `<article class="post glass"><p class="post__meta"><span>${esc(p.tag || '')}</span><time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></p>
         <h3>${esc(p.title)}</h3><p>${esc(p.summary || '')}</p><a class="more" href="#" data-post="${i}">Read the note <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>`).join('')}</div>`;
     const cta = document.querySelector('.nav__cta'); if (cta) { const a = document.createElement('a'); a.href = '#blog'; a.textContent = BL.eyebrow || 'Notes'; cta.before(a); }
   }
@@ -371,12 +350,24 @@
     dlg.showModal();
   });
 
+  /* ---------- case-study page (case.html?id=CF-001) ---------- */
+  if (CASE_PAGE) {
+    const id = new URLSearchParams(location.search).get('id'), p = byId(id), root = document.getElementById('casepage');
+    if (p) {
+      document.title = `${p.title.replace(/\[|\]/g, '')} · Akshaya Reddy`;
+      root.innerHTML = `<a class="case__back" href="./#impact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All work</a><article class="rec case"><div class="rec__inner">${projectHtml(p, 'h1')}</div></article>`;
+    } else {
+      document.title = 'Case study not found · Akshaya Reddy';
+      root.innerHTML = '<a class="case__back" href="./#impact">All work</a><h1>Case study not found</h1><p class="lede">That link doesn\'t match a project. Head back to the work and pick one.</p>';
+    }
+  }
+
   /* ---------- motion: progress bar, scroll reveal (once), active nav ---------- */
   const prog = $('#progress');
-  const onScroll = () => { const h = document.documentElement; prog.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; $('#bar').classList.toggle('is-scrolled', h.scrollTop > 8); };
+  const onScroll = () => { const h = document.documentElement; prog.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; const sc = h.scrollTop > 8; $('#bar').classList.toggle('is-scrolled', sc); if (!sc && window.innerWidth >= 980) { nav.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); } };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  const targets = '.sec__head, .about__copy, .card, .exp, .ints, .pcard, .growth, .growth__card, .how li, .scard, .edu2 > div, .resume-line, .contact, .hero__copy, .hero__visual, .stats li';
+  const targets = '.sec__head, .prob, .post, .faq__i, .faqs__head, .about__copy, .card, .exp, .ints, .pcard, .growth, .growth__card, .how li, .scard, .edu2 > div, .resume-line, .contact, .hero__copy, .hero__visual, .stats li';
   const io = 'IntersectionObserver' in window && !reduceMotion
     ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' })
     : null;
