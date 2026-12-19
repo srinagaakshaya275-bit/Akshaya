@@ -36,7 +36,7 @@ window.ARCHIVE = {
   /* Hero headline. `lead` is white, `accent` is blue. */
   hero: {
     lead: "Marketing that",
-    accent: "shows up in metrics."
+    accent: "shows up in metrics, and in AI answers."
   },
 
   /* Follower growth, used by the hero card and the Impact charts. from/to are in thousands. */
@@ -283,22 +283,22 @@ window.ARCHIVE = {
   },
   projects: [
     {
-      id: "CF-001", layout: "feature", type: "campaigns", filedUnder: "ORM · AEO · Creators",
-      headline: "AI answers about the brand moved from doubtful to positive across 7+ offerings.",
-      baseline: "Google AI Overviews were returning scam allegations and mixed verdicts.",
+      id: "CF-001", layout: "feature", type: "campaigns", filedUnder: "Organic · ORM · AEO · Creators",
+      headline: "AI answers moved from doubtful to positive across 7+ offerings.",
+      baseline: "AI Overviews showed scam allegations and mixed verdicts.",
       efficiency: "[Cost per booking or per registration, if you can share it]",
-      title: "Rewriting what AI says about a brand", year: "2025–26", years: [2025, 2026],
+      title: "Rewriting what AI says about a brand, organically", year: "2025–26", years: [2025, 2026],
       role: "Scouting, negotiation, script reviews and sentiment tracking", roleIds: ["XP-007"],
       skills: ["aeo", "orm", "creator", "seo", "analytics"],
-      summary: "AI Overviews were calling courses scams. A creator-led YouTube program changed the sources the answers were built from.",
-      challenge: "People researching the courses were getting scam allegations and mixed verdicts straight from Google's AI Overviews, before they ever reached the website.",
-      objective: "Shift what AI answers say about the brand and its courses from doubtful to positive.",
-      strategy: "AI answers summarise what the web already says. So instead of arguing with the answer, change the sources it pulls from.",
+      summary: "Creator-led YouTube changed the sources AI answers pull from.",
+      challenge: "AI Overviews showed scam allegations before visitors reached the site.",
+      objective: "Move AI answers from doubtful to positive.",
+      strategy: "Change the sources AI answers use, not the answer itself.",
       execution: [
-        "Collaborated with creators end to end every month, on a ₹15L per month budget.",
-        "Briefed creators documentary-style rather than testimonial-style, for Tier 2 and 3 audiences.",
-        "Reviewed every script, and tuned titles and descriptions to the queries that feed AI Overviews.",
-        "Tracked sentiment weekly and reported monthly, adjusting briefs as the answers moved."
+        "Monthly creator collaborations, ₹15L per month budget.",
+        "Documentary-style briefs for Tier 2 and 3 audiences.",
+        "Script reviews; titles and descriptions tuned to AI Overview queries.",
+        "Weekly sentiment tracking, monthly reports."
       ],
       deliverables: ["400+ creator videos live", "Weekly sentiment tracker", "Monthly reports"],
       visuals: [], visualHints: ["Before: AI Overview screenshot, brand blurred", "After: AI Overview screenshot, brand blurred"], video: "",
@@ -314,7 +314,7 @@ window.ARCHIVE = {
         { q: "Offering 4", before: "[Before]", after: "[After]" },
         { q: "Offering 5", before: "[Before]", after: "[After]" }
       ],
-      sourcesNote: { tags: ["Reddit", "Quora"], text: "Reddit and Quora answers also get cited as sources in AI answers about a brand." },
+      sourcesNote: { tags: ["Reddit", "Quora"], text: "Reddit and Quora answers are cited by AI too." },
       learnings: []
     },
     {
@@ -334,21 +334,21 @@ window.ARCHIVE = {
     },
     {
       id: "CF-002", layout: "exhibit", type: "content", filedUnder: "Content strategy · Social",
-      headline: "Both accounts grew organically with no ad spend.",
-      baseline: "Instagram started at 98K and LinkedIn at 162K followers.",
+      headline: "Both accounts grew organically, zero ad spend.",
+      baseline: "Started at 98K (Instagram) and 162K (LinkedIn).",
       efficiency: "[Cost per booking from social, if you can share it]",
       title: "Organic growth, zero ad spend", year: "2025–26", years: [2025, 2026], showGrowth: true,
       /* numbers on the Impact card; the full list opens in the file */
       cardStats: [{ value: "378K", label: "Best Instagram post reach" }, { value: "344K", label: "Best LinkedIn post reach" }, { value: "1,000", label: "Bookings from social" }],
       role: "Instagram & LinkedIn owner", roleIds: ["XP-006"],
       skills: ["social", "content", "calendar", "analytics"],
-      summary: "Instagram and LinkedIn run end to end on recurring formats that earned their place through data.",
+      summary: "Instagram and LinkedIn run on recurring, data-backed formats.",
       challenge: "[Where the accounts started and what was holding them back]",
-      objective: "Grow both accounts organically and turn attention into bookings.",
-      strategy: "Recurring content formats, kept or cut based on performance data.",
+      objective: "Grow organically; turn attention into bookings.",
+      strategy: "Recurring formats, kept or cut by data.",
       execution: [
-        "Built recurring series: Monday Motivation, Tech Tips Tuesday, AI News Flash and Masai Wrapped.",
-        "Owned the monthly content calendar from ideation to publishing."
+        "Series: Monday Motivation, Tech Tips Tuesday, AI News Flash, Masai Wrapped.",
+        "Owned the monthly content calendar."
       ],
       deliverables: ["Monthly content calendars", "Recurring story and post formats"],
       visuals: [], visualHints: ["Best-performing post", "Profile growth screenshot"], video: "",
@@ -364,29 +364,14 @@ window.ARCHIVE = {
       title: "HIMSHIKHAR 2026", year: "2026", years: [2026],
       role: "Content & campaign lead", roleIds: [],
       skills: ["campaign", "content", "social"],
-      summary: "Multi-channel launch for IIT Mandi's ₹1.5L residential program across YouTube, Telegram, WhatsApp, Instagram and LinkedIn.",
+      summary: "Multi-channel launch for IIT Mandi's ₹1.5L residential program.",
       challenge: "[The challenge]",
-      objective: "Launch the residential program across five channels.",
+      objective: "Launch across five channels.",
       strategy: "[Your strategy]",
-      execution: ["Ran the launch across YouTube, Telegram, WhatsApp, Instagram and LinkedIn."],
+      execution: ["YouTube, Telegram, WhatsApp, Instagram, LinkedIn."],
       deliverables: ["[Deliverables]"],
       visuals: [], visualHints: ["Campaign creative"], video: "",
       outcome: [{ value: "2.6K", label: "Visitors" }],
-      learnings: ["[What you learned]"]
-    },
-    {
-      id: "CF-004", layout: "text", type: "campaigns", filedUnder: "Growth campaign",
-      title: "Masai Unlimited", year: "2025–26", years: [2025, 2026],
-      role: "Campaign owner", roleIds: [],
-      skills: ["campaign", "copy"],
-      summary: "A Telegram and WhatsApp channel campaign covering sourcing, negotiation, copy and creatives.",
-      challenge: "[The challenge]",
-      objective: "[The objective]",
-      strategy: "Use Telegram and WhatsApp channels as the main acquisition route.",
-      execution: ["Sourced and negotiated with channels.", "Wrote the copy and briefed the creatives."],
-      deliverables: ["[Deliverables]"],
-      visuals: [], visualHints: ["Channel post screenshot"], video: "",
-      outcome: [{ value: "1,606", label: "Paid in 2 months" }],
       learnings: ["[What you learned]"]
     },
     {
@@ -394,14 +379,14 @@ window.ARCHIVE = {
       title: "Creator in Residence", year: "2025–26", years: [2025, 2026],
       role: "[Your role]", roleIds: [],
       skills: ["creator", "ugc", "community", "campaign"],
-      summary: "60 students became brand creators for two months, with weekly themes, masterclasses, script reviews and a live leaderboard.",
+      summary: "60 student creators, two months: weekly themes, masterclasses, script reviews, live leaderboard.",
       challenge: "[What problem did the program solve?]",
-      objective: "Drive bookings and registrations for IIT Mandi's AI & Data Science program through student creators.",
-      strategy: "Turn students into creators, with structure (themes, briefs, reviews) and motivation (a live leaderboard).",
+      objective: "Drive bookings and registrations for IIT Mandi's AI & Data Science program.",
+      strategy: "Structure (themes, briefs, reviews) plus motivation (leaderboard).",
       execution: [
-        "60 students joined as brand creators for two months.",
-        "Ran weekly themes, masterclasses and script reviews.",
-        "Kept a live leaderboard to sustain momentum."
+        "60 student creators, two months.",
+        "Weekly themes, masterclasses, script reviews.",
+        "Live leaderboard."
       ],
       deliverables: ["[Number of creator posts]"],
       visuals: [], visualHints: ["Creator content collage", "Leaderboard screenshot"], video: "",
@@ -409,17 +394,17 @@ window.ARCHIVE = {
       learnings: ["[What you learned]"]
     },
     {
-      id: "CF-007", layout: "exhibit", type: "creators", filedUnder: "Brand · Creator partnerships",
-      title: "LinkedIn Paid ORM", year: "2025–26", years: [2025, 2026],
+      id: "CF-007", layout: "exhibit", type: "creators", filedUnder: "ORM · Paid · Creators",
+      title: "Paid ORM", year: "2025–26", years: [2025, 2026],
       role: "Creator sourcing & tracking", roleIds: ["XP-006"],
       skills: ["orm", "creator", "brand", "analytics", "social"],
-      summary: "A creator-led brand awareness push that got Masai ranking in LinkedIn search.",
+      summary: "Creator-led paid ORM on LinkedIn and X.",
       challenge: "[The challenge]",
-      objective: "Get the brand ranking in LinkedIn search.",
-      strategy: "Creator-led awareness on LinkedIn.",
-      execution: ["Sourced creators and tracked results."],
+      objective: "Rank the brand on LinkedIn and X.",
+      strategy: "Creator-led paid awareness.",
+      execution: ["Sourced creators for LinkedIn and X.", "Tracked results."],
       deliverables: ["[Deliverables]"],
-      visuals: [], visualHints: ["LinkedIn search result screenshot"], video: "",
+      visuals: [], visualHints: [], video: "",
       outcome: [{ value: "810K", label: "Impressions" }],
       learnings: ["[What you learned]"]
     },
@@ -443,11 +428,11 @@ window.ARCHIVE = {
       title: "The DM & escalations desk", year: "2025–26", years: [2025, 2026],
       role: "ORM owner", roleIds: ["XP-006"],
       skills: ["orm", "crisis", "community", "process", "social"],
-      summary: "Ran the Instagram and LinkedIn DM dashboard and fixed recurring issues at the root.",
+      summary: "Instagram and LinkedIn DM desk; recurring issues fixed at the root.",
       challenge: "[The challenge]",
-      objective: "Resolve inbound issues quickly and stop them recurring.",
-      strategy: "Fix recurring issues at the root, not one reply at a time.",
-      execution: ["Ran the Instagram and LinkedIn DM dashboard.", "Handled escalations and crisis responses."],
+      objective: "Resolve fast, stop repeats.",
+      strategy: "Fix root causes, not single replies.",
+      execution: ["Instagram and LinkedIn DM dashboard.", "Escalations and crisis responses."],
       deliverables: ["[Deliverables]"],
       visuals: [], visualHints: ["Dashboard screenshot (anonymised)"], video: "",
       outcome: [{ value: "4,000+", label: "DMs handled" }, { value: "100+", label: "Escalations resolved" }],
