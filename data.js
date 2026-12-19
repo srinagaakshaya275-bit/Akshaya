@@ -180,7 +180,9 @@ window.ARCHIVE = {
   /* FAQ. In an answer, {ft} becomes the live full-time experience, e.g. "1.5 years". `open` shows a link that opens that case study; `href` links to a section. */
   faq: {
     eyebrow: "FAQ",
-    title: "Quick answers",
+    title: "What people ask",
+    accent: "before hiring.",
+    lede: "Short answers. The long ones happen on a call.",
     items: [
       { q: "What roles are you open to?", a: "Full-time marketing roles and projects in ORM, AEO, creators and social.", href: "#contact", link: "Get in touch" },
       { q: "Where are you based, and can you relocate?", a: "Bengaluru, India. Open to relocating, remote or hybrid." },
