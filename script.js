@@ -191,7 +191,7 @@
     people: ICON.people, video: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>',
     chart: '<path d="M4 20V4M4 20h16"/><path d="m8 15 4-4 3 3 5-6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>'
   };
-  const toolIcon = (t) => t.brand && window.BRAND && window.BRAND[t.brand]
+  const toolIcon = (t) => t.img ? `<img src="${esc(t.img)}" alt="" class="logo-img" width="64" height="64" loading="lazy">` : t.brand && window.BRAND && window.BRAND[t.brand]
     ? `<svg viewBox="0 0 24 24" aria-hidden="true" class="logo"><path d="${window.BRAND[t.brand]}"/></svg>`
     : t.mono ? `<svg viewBox="0 0 24 24" aria-hidden="true" class="logo mono"><text x="12" y="15.6" text-anchor="middle">${esc(t.mono)}</text></svg>`
     : `<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[t.glyph] || GLYPH.grid}</svg>`;
@@ -269,6 +269,13 @@
     <p class="resume-line"><a class="btn btn--ghost" href="${esc(A.meta.resume)}" download>Download resume (PDF)</a> <a class="btn btn--ghost" href="${esc(A.meta.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></p>`;
 
   arcMotion();
+
+  /* hover spot: a small ring that follows a mouse and swells over links and buttons; inverts brightness but keeps the blue hue */
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
+    const spot = document.createElement('div'); spot.className = 'spot'; spot.setAttribute('aria-hidden', 'true'); spot.innerHTML = '<i></i>'; document.body.appendChild(spot);
+    addEventListener('pointermove', (e) => { spot.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; spot.classList.add('is-on'); spot.classList.toggle('is-hot', !!(e.target.closest && e.target.closest('a, button, summary, .pcard, .card, .scard, .prob'))); }, { passive: true });
+    document.addEventListener('pointerleave', () => spot.classList.remove('is-on'));
+  }
 
   /* ---------- contact ---------- */
   $('#mail-addr').href = `mailto:${A.meta.email}`;

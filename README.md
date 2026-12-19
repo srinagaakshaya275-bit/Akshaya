@@ -10,7 +10,7 @@ A dark, glass-style single-page portfolio. Plain HTML, CSS and vanilla JavaScrip
 | `blog-data.js` | The Notes (blog) section. Add a post by copying the commented block in `posts`; the section and its menu link stay hidden until there is at least one post. |
 | `icons.js` | Tool logos (simple-icons, CC0) used in the Skills > Tools card |
 | `styles.css` | The design. Colours and fonts are tokens at the top (`:root`) |
-| `404.html`, `favicon.*`, `apple-touch-icon.png`, `assets/og-image.png` | Not-found page, browser icon, and the 1200x630 link-preview image |
+| `404.html`, `ar-icon.*`, `ar-touch.png`, `assets/og-image.png` | Not-found page, browser icon, and the 1200x630 link-preview image |
 | `Akshaya_Resume.pdf` | Linked from the Resume and Contact sections |
 
 ## Sections

@@ -139,13 +139,13 @@ window.ARCHIVE = {
   ],
   /* Tools: `brand` uses a logo from icons.js; `glyph` uses a generic icon (bolt, share, people, video, grid, chart, search). */
   tools: [
-    { name: "Meta Business Suite", brand: "meta" }, { name: "Sprout Social", mono: "Sp" }, { name: "Agorapulse", mono: "Ag" }, { name: "Hootsuite", brand: "hootsuite" },
+    { name: "Meta Business Suite", brand: "meta" }, { name: "Sprout Social", img: "logos/sprout.png" }, { name: "Agorapulse", img: "logos/agorapulse.png" }, { name: "Hootsuite", brand: "hootsuite" },
     { name: "Instagram", brand: "instagram" }, { name: "LinkedIn", brand: "linkedin" }, { name: "X (Twitter)", brand: "x" }, { name: "YouTube", brand: "youtube" }, { name: "Quora", brand: "quora" }, { name: "Reddit", brand: "reddit" },
-    { name: "Semrush", brand: "semrush" }, { name: "Ahrefs", mono: "Ah" }, { name: "Ghost", brand: "ghost" }, { name: "Yoast SEO", brand: "yoast" }, { name: "WordPress", brand: "wordpress" },
+    { name: "Semrush", brand: "semrush" }, { name: "Ahrefs", img: "logos/ahrefs.png" }, { name: "Ghost", brand: "ghost" }, { name: "Yoast SEO", brand: "yoast" }, { name: "WordPress", brand: "wordpress" },
     { name: "Google Analytics", brand: "googleanalytics" }, { name: "Google Search Console", brand: "googlesearchconsole" }, { name: "Google Tag Manager", brand: "googletagmanager" }, { name: "Metabase", brand: "metabase" }, { name: "Hotjar", brand: "hotjar" }, { name: "Mixpanel", brand: "mixpanel" },
     { name: "ChatGPT", brand: "openai" }, { name: "Claude", brand: "claude" }, { name: "Gemini", brand: "googlegemini" }, { name: "Perplexity", brand: "perplexity" },
-    { name: "Canva", brand: "canva" }, { name: "Figma", brand: "figma" }, { name: "VN", mono: "VN" }, { name: "CapCut", mono: "CC" }, { name: "Instagram Edits", mono: "Ed" },
-    { name: "Notion", brand: "notion" }, { name: "Jira", brand: "jira" }, { name: "Slack", brand: "slack" }, { name: "Google Sheets", brand: "googlesheets" }, { name: "Office 365", mono: "365" },
+    { name: "Canva", brand: "canva" }, { name: "Figma", brand: "figma" }, { name: "VN", img: "logos/vn.png" }, { name: "CapCut", img: "logos/capcut.png" }, { name: "Instagram Edits", img: "logos/edits.png" },
+    { name: "Notion", brand: "notion" }, { name: "Jira", brand: "jira" }, { name: "Slack", brand: "slack" }, { name: "Google Sheets", brand: "googlesheets" }, { name: "Office 365", img: "logos/office365.png" },
     { name: "HubSpot", brand: "hubspot" }, { name: "Salesforce", brand: "salesforce" }, { name: "Zoho", brand: "zoho" }, { name: "Zendesk", brand: "zendesk" }, { name: "Mailchimp", brand: "mailchimp" }, { name: "CRM tools", glyph: "people" }
     /* Tools beyond your original list are added as common for this role: delete any you don't use.
        `mono` shows initials when no official logo is available in the open icon sets. Drop a real SVG path into icons.js and switch to `brand` to replace it. */

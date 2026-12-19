@@ -715,3 +715,15 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
 .bar.is-scrolled .nav.is-open { display: flex; flex-direction: column; align-items: stretch; position: absolute; left: auto; right: 16px; top: 76px; width: min(260px, calc(100% - 32px)); padding: 10px; pointer-events: auto; background: rgba(8, 16, 36, .96); border: 1px solid var(--line); border-radius: 20px; }
 .bar.is-scrolled .nav.is-open .nav__cta { margin: 6px 0 0; justify-content: center; }
 @media (min-width: 980px) { .bar.is-scrolled .nav.is-open { right: max(16px, calc((100% - var(--max)) / 2)); } }
+
+/* tool logos supplied as images fill their tile */
+.logo-img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.tools i:has(.logo-img), .arc__t i:has(.logo-img) { padding: 0; overflow: hidden; background: #fff; }
+.tools i .logo-img { width: 100%; height: 100%; }
+
+/* hover spot */
+.spot { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity .2s; will-change: transform; }
+.spot.is-on { opacity: 1; }
+.spot i { display: block; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .75); -webkit-backdrop-filter: invert(1) hue-rotate(180deg); backdrop-filter: invert(1) hue-rotate(180deg); transition: transform .2s; }
+.spot.is-hot i { transform: scale(2.2); }
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .spot { display: none; } }
