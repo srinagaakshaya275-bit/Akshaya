@@ -203,45 +203,40 @@
     const rest = A.tools.filter((t) => !used.has(t.name));
     if (rest.length) groups.push({ name: 'More', list: rest });
     if (!groups.length) return '';
-    const N = groups.length, W = groups.reduce((a, g) => a + g.list.length + 6, 0); let acc = 180; groups.forEach((g) => { g.a0 = acc; g.span = 180 * (g.list.length + 6) / W; acc += g.span; }); const CX = 50, CY = 50, rad = (d) => d * Math.PI / 180;
+    const N = groups.length, CX = 50, CY = 50, VH = 68, rad = (d) => d * Math.PI / 180;
+    const order = groups.map((g, i) => i).sort((x, y) => groups[y].list.length - groups[x].list.length || x - y);   /* biggest group on the outer ring */
+    order.forEach((gi, k) => { groups[gi].r = 46 - k * 5.4; groups[gi].k = k; });
     const pt = (r, d) => [CX + r * Math.cos(rad(d)), CY + r * Math.sin(rad(d))];
-    const pct = ([x, y]) => `left:${(x).toFixed(2)}%;top:${(y / 54 * 100).toFixed(2)}%`;
-    const wedge = (i) => {
-      const a0 = groups[i].a0 + .8, a1 = groups[i].a0 + groups[i].span - .8, [x0, y0] = pt(44, a0), [x1, y1] = pt(44, a1), [x2, y2] = pt(7, a1), [x3, y3] = pt(7, a0);
-      return `<path class="arc__w" data-g="${i}" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A44 44 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A7 7 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z"/>`;
-    };
-    /* tidy rows: tiles sit on concentric rings, evenly spaced along each ring and centred in their slice */
-    const HALF = 2.3, DIAG = HALF * 1.42, RIN = 7, ROUT = 44, R0 = RIN + DIAG + .6, R1 = ROUT - DIAG - .6, SZ = HALF * 2 + 1.1, items = [];
-    groups.forEach((g, i) => {
-      const n = g.list.length;
-      const marg = (r) => Math.asin(Math.min(1, (DIAG + .4) / r)) * 180 / Math.PI;
-      const cap = (r) => { const room = (g.span - 2 * marg(r)) * Math.PI / 180 * r; return room < 0 ? 0 : 1 + Math.floor(room / SZ); };
-      let plan = null;
-      for (let c = 1; c <= 6 && !plan; c++) {
-        const radii = c === 1 ? [(R0 + R1) / 2] : Array.from({ length: c }, (_, k) => R0 + (R1 - R0) * k / (c - 1));
-        if (c > 1 && (R1 - R0) / (c - 1) < SZ) break;
-        const caps = radii.map(cap);
-        if (caps.reduce((x, y) => x + y, 0) < n) continue;
-        const tot = caps.reduce((x, y) => x + y, 0), counts = caps.map((x) => Math.min(x, Math.round(n * x / tot)));
-        for (let guard = 0; guard < 99; guard++) { const sum = counts.reduce((x, y) => x + y, 0); if (sum === n) break; if (sum > n) { counts[counts.indexOf(Math.max(...counts))]--; } else { const sp = counts.map((x, j) => caps[j] - x), k = sp.indexOf(Math.max(...sp)); counts[k]++; } }
-        plan = { radii, counts };
-      }
-      if (!plan) { const radii = [R0, (R0 + R1) / 2, R1]; plan = { radii, counts: radii.map((_, k) => Math.floor(n / 3) + (k < n % 3 ? 1 : 0)) }; }
-      let idx = 0;
-      plan.radii.slice().reverse().forEach((r, kk) => {
-        const k = plan.radii.length - 1 - kk, cnt = plan.counts[k], m = Math.asin(Math.min(1, (DIAG + .5) / r)) * 180 / Math.PI;
-        for (let j = 0; j < cnt; j++) { const ang = cnt === 1 ? g.a0 + g.span / 2 : g.a0 + m + (g.span - 2 * m) * j / (cnt - 1); items.push({ g: i, t: g.list[idx++], p: pt(r, ang) }); }
-      });
-    });
+    const pct = ([x, y]) => `left:${x.toFixed(2)}%;top:${(y / VH * 100).toFixed(2)}%`;
+    const ring = (g, i) => { const [x0, y0] = pt(g.r, 180), [x1, y1] = pt(g.r, 360);
+      return `<path class="arc__w" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${g.r} ${g.r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"/><path class="arc__hit" data-g="${i}" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${g.r} ${g.r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"/>`; };
+    const leader = (g, left, row) => { const x = left ? CX - g.r : CX + g.r; return `<path class="arc__ld" d="M${x.toFixed(2)} ${CY} V${(CY + 3 + row * 3.9).toFixed(2)}"/>`; };
+    let rl = 0, rr = 0; const rows = [];
+    order.forEach((gi, k) => { const left = k % 2 === 0; rows[gi] = { left, row: left ? rl++ : rr++ }; });
     const body = groups.map((g, i) => {
-      const a0 = g.a0, span = g.span;
-      const tiles = items.filter((it) => it.g === i).map((it) => `<li class="arc__t" style="${pct(it.p)}"><i>${toolIcon(it.t)}</i><span class="sr">${esc(it.t.name)}</span></li>`).join('');
-      const lp = pt(53, a0 + span / 2);
-      return `<div class="arc__g" data-g="${i}"><button type="button" class="arc__b" aria-pressed="false" style="${pct(lp)}">${esc(g.name)}</button><ul class="arc__l" aria-label="${esc(g.name)} tools">${tiles}</ul></div>`;
+      const tiles = g.list.map((t, j) => `<li class="arc__t" data-j="${j}" style="left:50%;top:50%"><i>${toolIcon(t)}</i><span class="sr">${esc(t.name)}</span></li>`).join('');
+      const { left, row } = rows[i], x = left ? CX - g.r : CX + g.r, y = CY + 3 + row * 3.9;
+      return `<div class="arc__g" data-g="${i}" data-r="${g.r}" data-dir="${g.k % 2 ? -1 : 1}"><button type="button" class="arc__b ${left ? 'is-l' : 'is-r'}" aria-pressed="false" style="${pct([x, y])}"><small>0${g.k + 1}</small>${esc(g.name)}</button><ul class="arc__l" aria-label="${esc(g.name)} tools">${tiles}</ul></div>`;
     }).join('');
-    return `<div class="arc" data-n="${N}"><div class="arc__stage"><svg class="arc__svg" viewBox="0 0 100 54" aria-hidden="true" focusable="false">${groups.map((_, i) => wedge(i)).join('')}</svg>${body}
+    const svg = groups.map((g, i) => ring(g, i) + leader(g, rows[i].left, rows[i].row)).join('');
+    return `<div class="arc" data-n="${N}"><div class="arc__stage" style="aspect-ratio:100 / ${VH}"><svg class="arc__svg" viewBox="0 0 100 ${VH}" aria-hidden="true" focusable="false">${svg}</svg>${body}
       </div>
       <p class="arc__cap" role="status" aria-live="polite" data-def="Hover or tap a group to see its tools."><span>Hover or tap a group to see its tools.</span></p></div>`;
+  };
+  /* arc motion: tiles drift along their ring, fading in and out at the ends; paused while the pointer is over the arc */
+  const arcMotion = () => {
+    const arc = document.querySelector('.arc'); if (!arc) return;
+    const gs = [...arc.querySelectorAll('.arc__g')].map((g) => ({ r: +g.dataset.r, dir: +g.dataset.dir, t: [...g.querySelectorAll('.arc__t')] }));
+    const VH = 68, still = matchMedia('(prefers-reduced-motion: reduce)').matches; let t0 = performance.now(), off = 0, hov = false, vis = true, last = 0;
+    const draw = () => gs.forEach((g, gi) => g.t.forEach((el, j) => {
+      const n = g.t.length, p = (((j / n) + off * g.dir * (.55 + gi * .04)) % 1 + 1) % 1, a = 180 + p * 180, f = Math.min(1, p / .07, (1 - p) / .07);
+      el.style.left = (50 + g.r * Math.cos(a * Math.PI / 180)).toFixed(2) + '%'; el.style.top = ((50 + g.r * Math.sin(a * Math.PI / 180)) / VH * 100).toFixed(2) + '%'; el.style.setProperty('--f', Math.max(0, f).toFixed(2));
+    }));
+    draw(); if (still) return;
+    arc.addEventListener('pointerenter', () => { hov = true; }); arc.addEventListener('pointerleave', () => { hov = false; });
+    new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(arc);
+    const tick = (now) => { if (vis && !hov && !document.hidden) { off += (now - last) / 1000 * .012; draw(); } last = now; requestAnimationFrame(tick); };
+    requestAnimationFrame((n) => { last = n; tick(n); });
   };
   /* arc: hover or focus previews a group, click pins it */
   const arcGroup = (i) => (A.toolGroups || [])[i] || { name: 'More', tools: A.tools.filter((t) => !(A.toolGroups || []).some((x) => x.tools.includes(t.name))).map((t) => t.name) };
@@ -272,6 +267,8 @@
     <h3 class="sub">Certifications</h3>
     <div class="glass edu2__certs edu2__certs--solo"><ul>${certs.map((c) => { const n = typeof c === 'string' ? c : c.name, u = typeof c === 'string' ? '' : c.url; return u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${icon('award')}${esc(n)}<span class="sr"> (opens certificate)</span></a></li>` : `<li>${icon('award')}${esc(n)}</li>`; }).join('')}</ul></div>
     <p class="resume-line"><a class="btn btn--ghost" href="${esc(A.meta.resume)}" download>Download resume (PDF)</a> <a class="btn btn--ghost" href="${esc(A.meta.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></p>`;
+
+  arcMotion();
 
   /* ---------- contact ---------- */
   $('#mail-addr').href = `mailto:${A.meta.email}`;
