@@ -302,13 +302,19 @@
       const bad = [...cform.querySelectorAll('[required]')].filter((x) => !x.value.trim() || !x.checkValidity());
       if (bad.length) { bad.forEach((x) => x.classList.add('is-invalid')); bad[0].focus(); say('Please fill in your name, a valid email and a message.', 'is-bad'); return; }
       btn.disabled = true; say('Sending…');
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
       try {
-        const r = await fetch(A.meta.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        const r = await fetch(A.meta.formEndpoint, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ name: f.get('name'), email: f.get('email'), message: f.get('message'), _subject: 'New message from your portfolio', _replyto: f.get('email'), _template: 'table', _captcha: 'false' }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || j.success === 'false' || j.success === false) throw new Error('send failed');
         cform.reset(); say('Thanks, your message is on its way. I will reply by email.', 'is-ok');
-      } catch (err) { say('That did not go through. Please email me directly at ' + A.meta.email + '.', 'is-bad'); }
+      } catch (err) {
+        /* never leave the visitor stuck: offer the same message as a ready-to-send email */
+        const href = `mailto:${A.meta.email}?subject=${encodeURIComponent('Portfolio message from ' + f.get('name'))}&body=${encodeURIComponent(f.get('message') + '\n\n' + f.get('name') + ' (' + f.get('email') + ')')}`;
+        st.className = 'cform__status is-bad'; st.innerHTML = `The form is taking too long. <a href="${href}">Send this as an email instead</a>, it is already filled in.`;
+      }
+      clearTimeout(timer);
       btn.disabled = false;
     });
   }
