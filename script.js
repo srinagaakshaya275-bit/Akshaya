@@ -198,6 +198,7 @@
   };
   const toolIcon = (t) => t.brand && window.BRAND && window.BRAND[t.brand]
     ? `<svg viewBox="0 0 24 24" aria-hidden="true" class="logo"><path d="${window.BRAND[t.brand]}"/></svg>`
+    : t.mono ? `<svg viewBox="0 0 24 24" aria-hidden="true" class="logo mono"><text x="12" y="15.6" text-anchor="middle">${esc(t.mono)}</text></svg>`
     : `<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[t.glyph] || GLYPH.grid}</svg>`;
   /* tools as a semicircle of grouped sectors (wide screens); the plain grid above stays for phones */
   const toolArc = () => {
@@ -211,20 +212,36 @@
     const pt = (r, d) => [CX + r * Math.cos(rad(d)), CY + r * Math.sin(rad(d))];
     const pct = ([x, y]) => `left:${(x).toFixed(2)}%;top:${(y / 54 * 100).toFixed(2)}%`;
     const wedge = (i) => {
-      const a0 = 180 + i * span + .8, a1 = 180 + (i + 1) * span - .8, [x0, y0] = pt(41, a0), [x1, y1] = pt(41, a1), [x2, y2] = pt(12, a1), [x3, y3] = pt(12, a0);
-      return `<path class="arc__w" data-g="${i}" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A41 41 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A12 12 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z"/>`;
+      const a0 = 180 + i * span + .8, a1 = 180 + (i + 1) * span - .8, [x0, y0] = pt(41, a0), [x1, y1] = pt(41, a1), [x2, y2] = pt(10, a1), [x3, y3] = pt(10, a0);
+      return `<path class="arc__w" data-g="${i}" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A41 41 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A10 10 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z"/>`;
     };
-    /* place every tile on a ring inside its own sector, then relax until none touch */
-    const RINGS = [19, 25, 31, 37], SZ = 5.2 * 1.3, items = [];
-    groups.forEach((g, i) => g.list.forEach((t, k) => { const a0 = 180 + i * span; items.push({ g: i, t, a0, ideal: a0 + 3.5 + (span - 7) * (k + .5) / g.list.length, p: null }); }));
-    for (let pass = 0; pass < 6; pass++) items.forEach((it) => {
-      let best = null;
-      RINGS.forEach((r) => { const m = Math.asin(Math.min(1, 3.2 / r)) * 180 / Math.PI; for (let aa = it.a0 + m; aa <= it.a0 + span - m; aa += 1.5) {
-        const p = pt(r, aa), d = Math.min(99, ...items.filter((o) => o !== it && o.p).map((o) => Math.hypot(o.p[0] - p[0], o.p[1] - p[1]))), ok = d >= SZ, cost = Math.abs(aa - it.ideal);
-        if (!best || (ok && !best.ok) || (ok === best.ok && (ok ? cost < best.cost : d > best.d))) best = { p, d, ok, cost };
-      } });
-      it.p = best.p;
-    });
+    /* place every tile inside its own sector (corners included), then relax until none touch; keep the best of a few starts */
+    const HALF = 2.4, DIAG = HALF * 1.42, R0 = 10 + DIAG + .4, R1 = 41 - DIAG - .4, SZ = 5.8, items = [];
+    groups.forEach((g, i) => g.list.forEach((t, k) => { const a0 = 180 + i * span, n = g.list.length; items.push({ g: i, t, a0, ideal: a0 + span * (k + .5) / n, rid: R0 + (R1 - R0) * ((k % 3) + .5) / 3, p: null }); }));
+    const solve = (order) => {
+      items.forEach((it) => { it.p = null; });
+      for (let pass = 0; pass < 12; pass++) order.forEach((it) => {
+        let best = null;
+        for (let r = R0; r <= R1 + .01; r += 1) {
+          const m = Math.asin(Math.min(1, (DIAG + .5) / r)) * 180 / Math.PI;
+          for (let aa = it.a0 + m; aa <= it.a0 + span - m + .01; aa += 1) {
+            const p = pt(r, aa), d = Math.min(99, ...items.filter((o) => o !== it && o.p).map((o) => Math.hypot(o.p[0] - p[0], o.p[1] - p[1]))), ok = d >= SZ, cost = Math.abs(aa - it.ideal) / 6 + Math.abs(r - it.rid) / 8;
+            if (!best || (ok && !best.ok) || (ok === best.ok && (ok ? cost < best.cost : d > best.d))) best = { p, d, ok, cost };
+          }
+        }
+        it.p = best && best.p;
+      });
+      let worst = 99; items.forEach((it) => items.forEach((o) => { if (o !== it) worst = Math.min(worst, Math.hypot(o.p[0] - it.p[0], o.p[1] - it.p[1])); }));
+      return worst;
+    };
+    let bestScore = -1, bestPos = null, seed = 7;
+    for (let attempt = 0; attempt < 14 && bestScore < SZ; attempt++) {
+      const order = items.slice();
+      if (attempt) for (let i = order.length - 1; i > 0; i--) { seed = (seed * 9301 + 49297) % 233280; const j = Math.floor(seed / 233280 * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      const sc = solve(order);
+      if (sc > bestScore) { bestScore = sc; bestPos = items.map((it) => it.p); }
+    }
+    items.forEach((it, i) => { it.p = bestPos[i]; });
     const body = groups.map((g, i) => {
       const a0 = 180 + i * span;
       const tiles = items.filter((it) => it.g === i).map((it) => `<li class="arc__t" style="${pct(it.p)}"><i>${toolIcon(it.t)}</i><span class="sr">${esc(it.t.name)}</span></li>`).join('');
@@ -232,7 +249,7 @@
       return `<div class="arc__g" data-g="${i}"><button type="button" class="arc__b" aria-pressed="false" style="${pct(lp)}">${esc(g.name)}</button><ul class="arc__l" aria-label="${esc(g.name)} tools">${tiles}</ul></div>`;
     }).join('');
     return `<div class="arc" data-n="${N}"><div class="arc__stage"><svg class="arc__svg" viewBox="0 0 100 54" aria-hidden="true" focusable="false">${groups.map((_, i) => wedge(i)).join('')}</svg>${body}
-      <div class="arc__hub" aria-hidden="true"><b>${A.tools.length}</b><span>tools</span></div></div>
+      <div class="arc__hub" aria-hidden="true"><span>Tools I work with</span></div></div>
       <p class="arc__cap" role="status" aria-live="polite" data-def="Pick a group to see what I use it for."><span>Pick a group to see what I use it for.</span></p></div>`;
   };
   /* arc: hover or focus previews a group, click pins it */
@@ -288,6 +305,26 @@
   requestAnimationFrame(() => {
     let t = null; try { t = location.hash.length > 1 ? $(location.hash) : null; } catch (e) { /* not a selector */ }
     if (t) t.scrollIntoView({ behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
+  /* ---------- notes (blog): appears only once blog-data.js has posts ---------- */
+  const BL = window.BLOG || { posts: [] }, posts = (BL.posts || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const fmtDate = (d) => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  if (posts.length) {
+    const sec = $('#blog'); sec.hidden = false;
+    sec.innerHTML = `${head(esc(BL.eyebrow || 'Notes'), 'blog-h', esc(BL.title || 'Notes'), esc(BL.lede || ''))}
+      <div class="posts">${posts.map((p, i) => `<article class="post glass rv"><p class="post__meta"><span>${esc(p.tag || '')}</span><time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></p>
+        <h3>${esc(p.title)}</h3><p>${esc(p.summary || '')}</p><a class="more" href="#" data-post="${i}">Read the note <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>`).join('')}</div>`;
+    const cta = document.querySelector('.nav__cta'); if (cta) { const a = document.createElement('a'); a.href = '#blog'; a.textContent = BL.eyebrow || 'Notes'; cta.before(a); }
+  }
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-post]'); if (!t) return;
+    e.preventDefault(); const p = posts[+t.dataset.post]; if (!p) return;
+    opener = t;
+    $('#rec-inner').innerHTML = `<button class="rec__close" type="button" data-close aria-label="Close">&times;</button>
+      <p class="post__meta"><span>${esc(p.tag || '')}</span><time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></p><h2 id="rec-title">${esc(p.title)}</h2>
+      <div class="post__body">${(p.body || []).map((x) => `<p>${esc(x)}</p>`).join('')}</div>${p.link ? `<a class="btn btn--ghost post__src" href="${esc(p.link)}" target="_blank" rel="noopener">Read the original</a>` : ''}`;
+    dlg.showModal();
   });
 
   /* ---------- motion: progress bar, scroll reveal (once), active nav ---------- */

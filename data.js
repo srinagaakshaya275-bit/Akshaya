@@ -138,24 +138,26 @@ window.ARCHIVE = {
   ],
   /* Tools: `brand` uses a logo from icons.js; `glyph` uses a generic icon (bolt, share, people, video, grid, chart, search). */
   tools: [
-    { name: "Meta Business Suite", brand: "meta" }, { name: "Sprout Social", glyph: "sprout" }, { name: "Agorapulse", glyph: "pulse" },
-    { name: "Hootsuite", brand: "hootsuite" }, { name: "Metabase", brand: "metabase" }, { name: "Notion", brand: "notion" },
-    { name: "Jira", brand: "jira" }, { name: "CRM tools", glyph: "people" }, { name: "ChatGPT", brand: "openai" },
-    { name: "Claude", brand: "claude" }, { name: "Automation tools", glyph: "bolt" }, { name: "Canva", brand: "canva" }, { name: "VN", glyph: "video" }, { name: "Office 365", glyph: "grid" },
-    /* Added: common for this role. Delete any you don't use. */
-    { name: "Google Analytics", brand: "googleanalytics" }, { name: "Semrush", brand: "semrush" }, { name: "Ahrefs", glyph: "search" },
-    { name: "HubSpot", brand: "hubspot" },
-    { name: "Figma", brand: "figma" }, { name: "CapCut", glyph: "video" }
+    { name: "Meta Business Suite", brand: "meta" }, { name: "Sprout Social", mono: "Sp" }, { name: "Agorapulse", mono: "Ag" },
+    { name: "Hootsuite", brand: "hootsuite" }, { name: "Instagram", brand: "instagram" }, { name: "LinkedIn", brand: "linkedin" },
+    { name: "Semrush", brand: "semrush" }, { name: "Ahrefs", mono: "Ah" }, { name: "Google Search Console", brand: "googlesearchconsole" },
+    { name: "Google Analytics", brand: "googleanalytics" }, { name: "Metabase", brand: "metabase" }, { name: "Google Tag Manager", brand: "googletagmanager" },
+    { name: "ChatGPT", brand: "openai" }, { name: "Claude", brand: "claude" }, { name: "Gemini", brand: "googlegemini" }, { name: "Perplexity", brand: "perplexity" }, { name: "Automation tools", glyph: "bolt" },
+    { name: "Canva", brand: "canva" }, { name: "Figma", brand: "figma" }, { name: "VN", mono: "VN" }, { name: "CapCut", mono: "CC" },
+    { name: "Notion", brand: "notion" }, { name: "Jira", brand: "jira" }, { name: "Slack", brand: "slack" }, { name: "Google Sheets", brand: "googlesheets" }, { name: "Office 365", mono: "365" }, { name: "HubSpot", brand: "hubspot" }, { name: "CRM tools", glyph: "people" }
+    /* Instagram, LinkedIn, Search Console, Tag Manager, Gemini, Perplexity, Slack and Google Sheets are added as common for this role: delete any you don't use.
+       `mono` shows initials when no official logo is available in the open icon sets. Drop a real SVG path into icons.js and switch to `brand` to replace it. */
   ],
 
   /* The tool arc in Skills (wide screens). Names must match the `tools` list above. */
   toolGroups: [
-    { name: "Social", desc: "Planning, publishing and monitoring social channels.", tools: ["Meta Business Suite", "Sprout Social", "Agorapulse", "Hootsuite"] },
-    { name: "Search & SEO", desc: "Keywords, rankings and search visibility.", tools: ["Semrush", "Ahrefs"] },
-    { name: "Analytics", desc: "Tracking traffic, leads and campaign performance.", tools: ["Google Analytics", "Metabase"] },
-    { name: "AI & automation", desc: "Research, drafting and repeatable workflows.", tools: ["ChatGPT", "Claude", "Automation tools"] },
+    { name: "Social", desc: "Planning, publishing and monitoring social channels.", tools: ["Meta Business Suite", "Sprout Social", "Agorapulse", "Hootsuite", "Instagram", "LinkedIn"] },
+    { name: "Search & SEO", desc: "Keywords, rankings and search visibility.", tools: ["Semrush", "Ahrefs", "Google Search Console"] },
+    { name: "Analytics", desc: "Tracking traffic, leads and campaign performance.", tools: ["Google Analytics", "Metabase", "Google Tag Manager"] },
+    { name: "AI & automation", desc: "Research, drafting and repeatable workflows.", tools: ["ChatGPT", "Claude", "Gemini", "Perplexity", "Automation tools"] },
     { name: "Content & design", desc: "Graphics, short video and editing.", tools: ["Canva", "Figma", "VN", "CapCut"] },
-    { name: "Work & CRM", desc: "Projects, documents and customer records.", tools: ["Notion", "Jira", "Office 365", "CRM tools", "HubSpot"] }
+    { name: "Work & docs", desc: "Projects, team chat, documents and sheets.", tools: ["Notion", "Jira", "Slack", "Google Sheets", "Office 365"] },
+    { name: "CRM", desc: "Customer records and follow-ups.", tools: ["HubSpot", "CRM tools"] }
   ],
 
   /* ---------------------------- EXPERIENCE ------------------------------ */
