@@ -191,6 +191,8 @@
     people: ICON.people, video: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>',
     chart: '<path d="M4 20V4M4 20h16"/><path d="m8 15 4-4 3 3 5-6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>'
   };
+  const COLOR = { meta: '#2F8BFF', hootsuite: '#FFFFFF', instagram: '#FF4F8B', linkedin: '#3B9BFF', x: '#FFFFFF', youtube: '#FF3B3B', quora: '#E5473F', reddit: '#FF5A1F', semrush: '#FF7A45', ghost: '#FFFFFF', yoast: '#D14C9B', wordpress: '#4DB2EC', googleanalytics: '#F9A825', googlesearchconsole: '#5B9DFF', googletagmanager: '#5B9DFF', metabase: '#509EE3', hotjar: '#FF5A36', mixpanel: '#8C73FF', openai: '#FFFFFF', claude: '#E8845F', googlegemini: '#9B8CFF', perplexity: '#27C6DD', canva: '#19D3DD', figma: '#FF6B45', notion: '#FFFFFF', jira: '#3C8BFF', slack: '#E8366B', googlesheets: '#3DBA5E', hubspot: '#FF7A59', salesforce: '#19A9F0', zoho: '#F0383A', zendesk: '#FFFFFF', mailchimp: '#FFE01B' };
+  const colour = (t) => COLOR[t.brand] || '#9CC6FF';
   const toolIcon = (t) => t.img ? `<img src="${esc(t.img)}" alt="" class="logo-img" width="64" height="64" loading="lazy">` : t.brand && window.BRAND && window.BRAND[t.brand]
     ? `<svg viewBox="0 0 24 24" aria-hidden="true" class="logo"><path d="${window.BRAND[t.brand]}"/></svg>`
     : t.mono ? `<svg viewBox="0 0 24 24" aria-hidden="true" class="logo mono"><text x="12" y="15.6" text-anchor="middle">${esc(t.mono)}</text></svg>`
@@ -203,66 +205,50 @@
     const rest = A.tools.filter((t) => !used.has(t.name));
     if (rest.length) groups.push({ name: 'More', list: rest });
     if (!groups.length) return '';
-    const N = groups.length, CX = 50, CY = 50, VH = 68, rad = (d) => d * Math.PI / 180;
-    const order = groups.map((g, i) => i).sort((x, y) => groups[y].list.length - groups[x].list.length || x - y);   /* biggest group on the outer ring */
-    order.forEach((gi, k) => { groups[gi].r = 46 - k * 5.4; groups[gi].k = k; });
+    const N = groups.length, CX = 50, CY = 50, VH = 54, S = 3.8, PITCH = 5.2, rad = (d) => d * Math.PI / 180, SPAN = 180 / N;
+    const RINGS = Array.from({ length: 7 }, (_, j) => 46 - j * 4.9);
     const pt = (r, d) => [CX + r * Math.cos(rad(d)), CY + r * Math.sin(rad(d))];
     const pct = ([x, y]) => `left:${x.toFixed(2)}%;top:${(y / VH * 100).toFixed(2)}%`;
-    const ring = (g, i) => { const [x0, y0] = pt(g.r, 180), [x1, y1] = pt(g.r, 360);
-      return `<path class="arc__w" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${g.r} ${g.r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"/><path class="arc__hit" data-g="${i}" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${g.r} ${g.r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"/>`; };
-    const leader = (g, left, row) => { const x = left ? CX - g.r : CX + g.r; return `<path class="arc__ld" d="M${x.toFixed(2)} ${CY} V${(CY + 3 + row * 3.9).toFixed(2)}"/>`; };
-    let rl = 0, rr = 0; const rows = [];
-    order.forEach((gi, k) => { const left = k % 2 === 0; rows[gi] = { left, row: left ? rl++ : rr++ }; });
+    groups.forEach((g, i) => {
+      g.a0 = 180 + i * SPAN; g.mid = g.a0 + SPAN / 2;
+      g.rl = [22, 23, 15, 10, 15, 23, 22][i];                       /* label radius: edge sectors sit further out, like a staircase */
+      const el = RINGS.filter((r) => r >= g.rl + 7), n = g.list.length;
+      const cap = (r) => Math.max(1, Math.floor(SPAN * Math.PI / 180 * r / PITCH));
+      let plan = null;
+      for (let k = 1; k <= el.length && !plan; k++) {
+        const pick = Array.from({ length: k }, (_, q) => el[Math.round(q * (el.length - 1) / Math.max(1, k - 1))]).filter((r, q, arr) => arr.indexOf(r) === q);
+        const caps = pick.map(cap), tot = caps.reduce((x, y) => x + y, 0); if (tot < n) continue;
+        const counts = caps.map((c) => Math.min(c, Math.round(n * c / tot)));
+        for (let guard = 0; guard < 99; guard++) { const sum = counts.reduce((x, y) => x + y, 0); if (sum === n) break; if (sum > n) counts[counts.indexOf(Math.max(...counts))]--; else { const sp = counts.map((x, j) => caps[j] - x); counts[sp.indexOf(Math.max(...sp))]++; } }
+        plan = pick.map((r, q) => ({ r, c: counts[q] }));
+      }
+      g.plan = plan || el.map((r) => ({ r, c: Math.ceil(n / el.length) }));
+    });
+    const svg = RINGS.map((r) => { const [x0, y0] = pt(r, 180), [x1, y1] = pt(r, 360); return `<path class="arc__w" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"/>`; }).join('')
+      + groups.map((g) => { const r = g.rl + 4.4, [x0, y0] = pt(r, g.a0 + 2.2), [x1, y1] = pt(r, g.a0 + SPAN - 2.2); return `<path class="arc__br" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"/>`; }).join('');
     const body = groups.map((g, i) => {
-      const tiles = g.list.map((t, j) => `<li class="arc__t" data-j="${j}" style="left:50%;top:50%"><i>${toolIcon(t)}</i><span class="sr">${esc(t.name)}</span></li>`).join('');
-      const { left, row } = rows[i], x = left ? CX - g.r : CX + g.r, y = CY + 3 + row * 3.9;
-      return `<div class="arc__g" data-g="${i}" data-r="${g.r}" data-dir="${g.k % 2 ? -1 : 1}"><button type="button" class="arc__b ${left ? 'is-l' : 'is-r'}" aria-pressed="false" style="${pct([x, y])}"><small>0${g.k + 1}</small>${esc(g.name)}</button><ul class="arc__l" aria-label="${esc(g.name)} tools">${tiles}</ul></div>`;
+      let idx = 0;
+      const tiles = g.plan.map((p, q) => Array.from({ length: p.c }, (_, j) => { const t = g.list[idx++]; if (!t) return ''; return `<li class="arc__t" data-r="${p.r.toFixed(2)}" data-a="${(g.a0 + SPAN * (j + .5) / p.c).toFixed(3)}" data-s="${(SPAN / p.c * .14).toFixed(3)}" data-q="${RINGS.indexOf(p.r) % 2 ? -1 : 1}" style="--c:${colour(t)};left:50%;top:50%"><i>${toolIcon(t)}</i><span class="sr">${esc(t.name)}</span></li>`; }).join('')).join('');
+      return `<div class="arc__g" data-g="${i}"><ul class="arc__l" aria-label="${esc(g.name)} tools">${tiles}</ul><p class="arc__b" style="${pct(pt(g.rl, g.mid))}"><small>0${i + 1}</small>${esc(g.name)}</p></div>`;
     }).join('');
-    const svg = groups.map((g, i) => ring(g, i) + leader(g, rows[i].left, rows[i].row)).join('');
-    return `<div class="arc" data-n="${N}"><div class="arc__stage" style="aspect-ratio:100 / ${VH}"><svg class="arc__svg" viewBox="0 0 100 ${VH}" aria-hidden="true" focusable="false">${svg}</svg>${body}
-      </div>
-      <p class="arc__cap" role="status" aria-live="polite" data-def="Hover or tap a group to see its tools."><span>Hover or tap a group to see its tools.</span></p></div>`;
+    return `<div class="arc" data-n="${N}"><div class="arc__stage" style="aspect-ratio:100 / ${VH}"><svg class="arc__svg" viewBox="0 0 100 ${VH}" aria-hidden="true" focusable="false">${svg}</svg>${body}</div></div>`;
   };
-  /* arc motion: tiles drift along their ring, fading in and out at the ends; paused while the pointer is over the arc */
+  /* arc motion: every ring sways gently, neighbouring rings in opposite directions; it never pauses */
   const arcMotion = () => {
     const arc = document.querySelector('.arc'); if (!arc) return;
-    const gs = [...arc.querySelectorAll('.arc__g')].map((g) => ({ r: +g.dataset.r, dir: +g.dataset.dir, t: [...g.querySelectorAll('.arc__t')] }));
-    const VH = 68, still = matchMedia('(prefers-reduced-motion: reduce)').matches; let t0 = performance.now(), off = 0, hov = false, vis = true, last = 0;
-    const draw = () => gs.forEach((g, gi) => g.t.forEach((el, j) => {
-      const n = g.t.length, p = (((j / n) + off * g.dir * (.55 + gi * .04)) % 1 + 1) % 1, a = 180 + p * 180, f = Math.min(1, p / .07, (1 - p) / .07);
-      el.style.left = (50 + g.r * Math.cos(a * Math.PI / 180)).toFixed(2) + '%'; el.style.top = ((50 + g.r * Math.sin(a * Math.PI / 180)) / VH * 100).toFixed(2) + '%'; el.style.setProperty('--f', Math.max(0, f).toFixed(2));
-    }));
-    draw(); if (still) return;
-    arc.addEventListener('pointerenter', () => { hov = true; }); arc.addEventListener('pointerleave', () => { hov = false; });
+    const items = [...arc.querySelectorAll('.arc__t')].map((el) => ({ el, r: +el.dataset.r, a: +el.dataset.a, s: +el.dataset.s, q: +el.dataset.q }));
+    const VH = 54, still = matchMedia('(prefers-reduced-motion: reduce)').matches; let vis = true;
+    const draw = (t) => items.forEach((it) => { const a = (it.a + it.q * it.s * Math.sin(t / 2600)) * Math.PI / 180; it.el.style.left = (50 + it.r * Math.cos(a)).toFixed(2) + '%'; it.el.style.top = ((50 + it.r * Math.sin(a)) / VH * 100).toFixed(2) + '%'; });
+    draw(0); if (still) return;
     new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(arc);
-    const tick = (now) => { if (vis && !hov && !document.hidden) { off += (now - last) / 1000 * .012; draw(); } last = now; requestAnimationFrame(tick); };
-    requestAnimationFrame((n) => { last = n; tick(n); });
+    const tick = (now) => { if (vis && !document.hidden) draw(now); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   };
-  /* arc: hover or focus previews a group, click pins it */
-  const arcGroup = (i) => (A.toolGroups || [])[i] || { name: 'More', tools: A.tools.filter((t) => !(A.toolGroups || []).some((x) => x.tools.includes(t.name))).map((t) => t.name) };
-  const arcShow = (arc, gi) => {
-    const cap = arc.querySelector('.arc__cap');
-    if (gi == null) { delete arc.dataset.sel; cap.innerHTML = `<span>${esc(cap.dataset.def)}</span>`; return; }
-    const g = arcGroup(gi); arc.dataset.sel = gi;
-    cap.innerHTML = `<b>${esc(g.name)}:</b> (${esc(g.tools.join(', '))})`;
-  };
-  const arcRest = (arc) => arcShow(arc, arc.dataset.pin === undefined ? null : arc.dataset.pin);
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('.arc__b'); if (!b) return;
-    const arc = b.closest('.arc'), gi = b.closest('.arc__g').dataset.g, on = arc.dataset.pin !== gi;
-    arc.querySelectorAll('.arc__b').forEach((x) => x.setAttribute('aria-pressed', 'false'));
-    if (on) { arc.dataset.pin = gi; b.setAttribute('aria-pressed', 'true'); } else delete arc.dataset.pin;
-    arcRest(arc);
-  });
-  document.addEventListener('pointerover', (e) => { const g = e.target.closest && e.target.closest('.arc [data-g]'); if (g) arcShow(g.closest('.arc'), g.dataset.g); });
-  document.addEventListener('pointerout', (e) => { const g = e.target.closest && e.target.closest('.arc [data-g]'); if (g && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.arc [data-g]'))) arcRest(g.closest('.arc')); });
-  document.addEventListener('focusin', (e) => { const g = e.target.closest && e.target.closest('.arc__g'); if (g) arcShow(g.closest('.arc'), g.dataset.g); });
-  document.addEventListener('focusout', (e) => { const g = e.target.closest && e.target.closest('.arc__g'); if (g) arcRest(g.closest('.arc')); });
   const certs = A.coursework.flatMap((c) => c.items);
   $('#skills').innerHTML = `${head('Skills', 'skills-h', 'What I bring to the table')}
     <div class="sgrid">${A.skillCards.map(scard).join('')}
       <div class="scard glass scard--tools"><div class="scard__h"><span class="card__ico">${icon('wrench')}</span><div><h3>Tools</h3><p>What I work in every day</p></div></div>
-        <ul class="tools">${A.tools.map((t) => `<li><i>${toolIcon(t)}</i>${esc(t.name)}</li>`).join('')}</ul>${toolArc()}</div>
+        <ul class="tools">${A.tools.map((t) => `<li><i style="--c:${colour(t)}">${toolIcon(t)}</i>${esc(t.name)}</li>`).join('')}</ul>${toolArc()}</div>
     </div>
     <h3 class="sub">Certifications</h3>
     <div class="glass edu2__certs edu2__certs--solo"><ul>${certs.map((c) => { const n = typeof c === 'string' ? c : c.name, u = typeof c === 'string' ? '' : c.url; return u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${icon('award')}${esc(n)}<span class="sr"> (opens certificate)</span></a></li>` : `<li>${icon('award')}${esc(n)}</li>`; }).join('')}</ul></div>
