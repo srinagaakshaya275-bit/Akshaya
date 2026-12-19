@@ -337,10 +337,10 @@
   /* ---------- notes (blog): appears only once blog-data.js has posts ---------- */
   const BL = window.BLOG || { posts: [] }, posts = (BL.posts || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const fmtDate = (d) => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
-  if (posts.length) {
+  {
     const sec = $('#blog'); sec.hidden = false;
     sec.innerHTML = `${head(esc(BL.eyebrow || 'Notes'), 'blog-h', esc(BL.title || 'Notes'), esc(BL.lede || ''))}
-      <div class="posts">${posts.map((p, i) => `<article class="post glass"><p class="post__meta"><span>${esc(p.tag || '')}</span><time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></p>
+      <div class="posts">${!posts.length ? `<article class="post glass post--soon"><p class="post__meta"><span>Coming soon</span></p><h3>First note on the way</h3><p>I'm writing up campaigns and packaging that caught my eye, and what I'd take from them. Check back shortly.</p></article>` : ''}${posts.map((p, i) => `<article class="post glass"><p class="post__meta"><span>${esc(p.tag || '')}</span><time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></p>
         <h3>${esc(p.title)}</h3><p>${esc(p.summary || '')}</p><a class="more" href="#" data-post="${i}">Read the note <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>`).join('')}</div>`;
     const cta = document.querySelector('.nav__cta'); if (cta) { const a = document.createElement('a'); a.href = '#blog'; a.textContent = BL.eyebrow || 'Notes'; cta.before(a); }
   }

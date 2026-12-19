@@ -727,3 +727,5 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
 .spot i { display: block; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .75); -webkit-backdrop-filter: invert(1) hue-rotate(180deg); backdrop-filter: invert(1) hue-rotate(180deg); transition: transform .2s; }
 .spot.is-hot i { transform: scale(2.2); }
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .spot { display: none; } }
+
+.post--soon { max-width: 560px; border-style: dashed; }
