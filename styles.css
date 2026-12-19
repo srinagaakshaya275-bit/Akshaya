@@ -434,11 +434,7 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
 .scard__h p { color: var(--muted); font-size: 15px; }
 .dots { display: flex; flex-wrap: wrap; gap: 12px; }
 .dots li { display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 99px; border: 1px solid rgba(160, 200, 255, .22); background: rgba(8, 18, 48, .6); font-size: 15.5px; }
-.dots li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8EC1FF; box-shadow: 0 0 8px 1px var(--blue), 0 0 18px 4px rgba(90, 162, 255, .55); flex: none; will-change: opacity; animation: dotglow 2.8s ease-in-out infinite; }
-.dots li:nth-child(3n+2)::before { animation-delay: -.9s; animation-duration: 3.3s; }
-.dots li:nth-child(3n)::before { animation-delay: -1.8s; animation-duration: 2.4s; }
-@keyframes dotglow { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .dots li::before { animation: none; } }
+.dots li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8EC1FF; flex: none; opacity: .8; }
 .mock { padding: 16px; border: 1px solid var(--line); border-radius: 24px; background: rgba(4, 10, 30, .55); display: grid; gap: 12px; }
 .mock__q { display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: 99px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); color: var(--muted); }
 .mock__q svg { width: 18px; height: 18px; flex: none; }
@@ -696,15 +692,22 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
 /* phones: centre the hero stat strip and the footer wordmark */
 @media (max-width: 559px) { .stats { text-align: center; justify-items: center; } .foot__mark { text-align: center; } }
 
-/* header: on scroll the full bar collapses into one small rounded square (menu) that stays top-right */
+/* header: on scroll the full-width bar disappears and the links gather into one small rounded pill, centred at the top */
+.bar { min-height: 69px; }
 .brand, .nav { transition: opacity .25s; }
-.bar.is-scrolled { pointer-events: none; }
-.bar.is-scrolled .brand { opacity: 0; visibility: hidden; }
-.bar.is-scrolled .menu { display: grid; margin-left: auto; pointer-events: auto; width: 52px; height: 52px; border-radius: 16px; background: rgba(10, 20, 44, .82); border: 1px solid rgba(140, 180, 255, .28); box-shadow: 0 10px 28px -10px rgba(0, 0, 0, .6); }
+.bar.is-scrolled { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: transparent; pointer-events: none; }
+.bar.is-scrolled .brand { display: none; }
+.bar.is-scrolled .bar__in { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: auto; min-height: 0; margin: 0; padding: 5px; justify-content: center; gap: 4px; border-radius: 99px; background: rgba(8, 16, 38, .97); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(140, 180, 255, .24); box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .7); pointer-events: auto; }
+.bar.is-scrolled .menu { display: grid; margin: 0; width: 46px; height: 46px; border: 0; border-radius: 50%; }
 .bar.is-scrolled .nav { display: none; }
-.bar.is-scrolled .nav.is-open { display: flex; flex-direction: column; align-items: stretch; position: absolute; left: auto; right: 16px; top: 76px; width: min(260px, calc(100% - 32px)); padding: 10px; pointer-events: auto; background: rgba(8, 16, 36, .96); border: 1px solid var(--line); border-radius: 20px; }
+.bar.is-scrolled .nav.is-open { display: flex; flex-direction: column; align-items: stretch; position: absolute; top: calc(100% + 10px); left: 50%; right: auto; transform: translateX(-50%); width: min(280px, 90vw); padding: 10px; background: rgba(8, 16, 36, .96); border: 1px solid var(--line); border-radius: 22px; }
 .bar.is-scrolled .nav.is-open .nav__cta { margin: 6px 0 0; justify-content: center; }
-@media (min-width: 980px) { .bar.is-scrolled .nav.is-open { right: max(16px, calc((100% - var(--max)) / 2)); } }
+@media (min-width: 980px) {
+  .bar.is-scrolled .menu { display: none; }
+  .bar.is-scrolled .nav { display: flex; }
+  .bar.is-scrolled .nav a { min-height: 40px; padding: 0 14px; font-size: 14.5px; }
+  .bar.is-scrolled .nav .nav__cta { margin-left: 4px; }
+}
 
 /* tool logos supplied as images fill their tile */
 .logo-img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
@@ -718,7 +721,7 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
 .spot.is-hot i { transform: scale(2.2); }
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .spot { display: none; } }
 
-.post--soon { max-width: 560px; border-style: dashed; }
+.post--soon { border-style: dashed; }
 
 .cform__status a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -727,3 +730,32 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
 .tools i svg:not(.logo) { stroke: var(--c, #9CC6FF); }
 .faqs__head h2 { padding-bottom: .22em; margin-bottom: -.1em; }
 .faqs__head h2 em { padding-right: .08em; }
+
+/* problems: pick one on the left, read how I would handle it on the right */
+.pbx { display: grid; gap: 10px; margin-top: 8px; }
+.pbx__i { border: 1px solid rgba(160, 200, 255, .16); border-radius: 22px; background: rgba(8, 18, 48, .4); transition: border-color .25s, background .25s; }
+.pbx__i.is-open { border-color: rgba(120, 175, 255, .5); background: linear-gradient(150deg, rgba(120, 170, 255, .14), rgba(8, 18, 48, .5)); }
+.pbx__b { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; text-align: left; padding: 18px 20px; min-height: 64px; color: var(--ink); font: 600 clamp(17px, 1.6vw, 20px)/1.3 var(--head); }
+.pbx__n { font: 600 13px/1 var(--body); letter-spacing: .12em; color: var(--blue); }
+.pbx__pl { width: 14px; height: 14px; position: relative; opacity: .7; }
+.pbx__pl::before, .pbx__pl::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: currentColor; border-radius: 2px; transition: transform .25s; }
+.pbx__pl::after { transform: rotate(90deg); }
+.pbx__i.is-open .pbx__pl::after { transform: rotate(0); }
+.pbx__b:hover .pbx__t, .pbx__i.is-open .pbx__t { color: #9CC6FF; }
+.pbx__p { padding: 4px 22px 24px 62px; display: grid; gap: 8px; }
+.pbx__p h4 { margin-top: 10px; font: 600 12.5px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--blue); }
+.pbx__p p, .pbx__p li { color: #D3DEF3; font-size: 16.5px; line-height: 1.6; }
+.pbx__p ul { display: grid; gap: 8px; padding-left: 18px; list-style: disc; }
+.pbx__p li::marker { color: var(--blue); }
+.pbx__sees { display: flex; gap: 12px; align-items: flex-start; color: var(--muted) !important; }
+.pbx__sees .prob__ico { flex: none; }
+.pbx__p .more { justify-self: start; margin-top: 10px; }
+@media (min-width: 900px) {
+  .pbx { grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); grid-template-rows: repeat(6, auto); column-gap: 28px; align-items: start; }
+  .pbx__i { display: contents; }
+  .pbx__b { grid-column: 1; border: 1px solid rgba(160, 200, 255, .16); border-radius: 20px; background: rgba(8, 18, 48, .4); transition: border-color .25s, background .25s; }
+  .pbx__i.is-open .pbx__b { border-color: rgba(120, 175, 255, .55); background: linear-gradient(150deg, rgba(120, 170, 255, .16), rgba(8, 18, 48, .5)); }
+  .pbx__pl { display: none; }
+  .pbx__p { grid-column: 2; grid-row: 1 / span 6; padding: 30px 32px; border: 1px solid rgba(120, 175, 255, .3); border-radius: 26px; background: linear-gradient(150deg, rgba(120, 170, 255, .14), rgba(8, 18, 48, .5)); align-self: stretch; }
+  .pbx__p[hidden] { display: none; }
+}

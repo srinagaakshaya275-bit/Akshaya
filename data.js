@@ -35,7 +35,7 @@ window.ARCHIVE = {
 
   /* Hero headline: white, with *words between stars* in blue. */
   hero: {
-    lead: "Marketing that shows up in *metrics*, and in *AI answers*."
+    lead: "Marketing that *shows up* in *metrics*, and in *AI answers*."
   },
 
   /* Follower growth, used by the hero card and the Impact charts. from/to are in thousands. */
@@ -167,12 +167,30 @@ window.ARCHIVE = {
     eyebrow: "Problems I get called in for",
     title: "If this sounds familiar, let's talk.",
     items: [
-      { problem: "Our brand doesn't show up when people ask AI tools.", sees: "Competitors get named in AI answers. You don't.", first: "Check what AI answers say today, then fix the gaps one by one.", icon: "search" },
-      { problem: "Good reviews exist, but search shows the bad ones.", sees: "Page one of Google tells a different story from the one you want.", first: "Audit page one, then publish and reinforce what should rank.", icon: "chat" },
-      { problem: "We post a lot, but growth is flat.", sees: "Plenty of output, little reach, no clear winner.", first: "Find the two or three formats that work and cut the rest.", icon: "chart" },
-      { problem: "Creators got paid, but we can't tell what it did.", sees: "Views to report, but no bookings or sign-ups to point to.", first: "Set up tracking before the campaign goes live.", icon: "video" },
-      { problem: "Events happen, but nothing carries on afterwards.", sees: "A good turnout, then silence.", first: "Capture leads on the day and follow up within a week.", icon: "pin" },
-      { problem: "Everyone reports different numbers.", sees: "Three decks, three versions of the truth.", first: "Agree one source of truth and one simple dashboard.", icon: "wrench" }
+      { problem: "Our brand doesn't show up when people ask AI tools.", icon: "search", sees: "Competitors get named in AI answers. You don't, or you're described wrongly.",
+        check: ["Run the same 30 to 40 buyer questions across ChatGPT, Gemini, Perplexity and Claude, and log who is named, in what order, and from which sources.", "Trace each answer back to the pages it leans on. It is usually a handful of third-party pages plus thin owned ones."],
+        plan: "Fix the sources the models actually read: rewrite the pages they cite, earn mentions on the third-party pages they trust, and publish answer-first content for the questions where you are missing.",
+        proof: "You are named more often, earlier and accurately on the same question set, re-run every month." },
+      { problem: "Good reviews exist, but search shows the bad ones.", icon: "chat", sees: "Page one of Google tells a different story from the one you want.",
+        check: ["Map pages one and two for the brand and for brand-plus-modifier searches such as reviews, complaints and fees, and tag each result as owned, earned or hostile.", "Separate real product issues from old or unanswered complaints. The fix is different for each."],
+        plan: "Solve the cause behind the complaints with the team first, answer properly on the platforms that rank, then publish and reinforce the pages that deserve to sit on page one.",
+        proof: "The share of page one that is owned or positive goes up, and the damaging results slide to page two and stay there." },
+      { problem: "We post a lot, but growth is flat.", icon: "chart", sees: "Plenty of output, little reach, and no clear winner.",
+        check: ["Break the last quarter down by format, hook, topic and channel, and read saves, shares and follow-through, not only reach.", "Check that the audience being reached is the audience you actually want."],
+        plan: "Cut to the two or three formats that earn attention, keep a weekly slot for testing new ideas, and give every post one job: reach, trust or conversion.",
+        proof: "Fewer posts, a higher share of them clearing the benchmark, and growth that follows the plan." },
+      { problem: "Creators got paid, but we can't tell what it did.", icon: "video", sees: "Views to report, but no bookings or sign-ups to point to.",
+        check: ["Agree what success means in sign-ups or bookings before anyone is briefed.", "Check that every creator has a unique link or code, and that the landing page can attribute the visit."],
+        plan: "Set tracking and the brief together: unique links, a live leaderboard, and a review after each batch so budget moves toward the creators who convert.",
+        proof: "Every creator has a result next to their name, and the next batch is chosen from it." },
+      { problem: "Events happen, but nothing carries on afterwards.", icon: "pin", sees: "A good turnout, then silence.",
+        check: ["Look at the seven days before and after an event: who registered, who showed up, who got a follow-up.", "Find out how leads were captured on the day and where they went afterwards."],
+        plan: "Build the follow-up before the event: capture at the door, tag by interest, and send a same-week message with one clear next step.",
+        proof: "A share of attendees turn into conversations, and the next event is planned around who actually came." },
+      { problem: "Everyone reports different numbers.", icon: "wrench", sees: "Three decks, three versions of the truth.",
+        check: ["List every report in circulation and trace each metric back to its source and definition.", "Find where definitions differ: attribution window, what counts as a lead, date ranges."],
+        plan: "Agree one definition per metric, one source of truth and one dashboard everyone opens, with a short weekly note on what moved and why.",
+        proof: "One deck, one set of numbers, and meetings spent on decisions instead of reconciling." }
     ]
   },
 

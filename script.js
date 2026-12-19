@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const A = window.ARCHIVE;
-  const CASE_PAGE = document.body.dataset.page === 'case';
+  const CASE_PAGE = ['case', 'note'].includes(document.body.dataset.page), NOTE_PAGE = document.body.dataset.page === 'note';
   /* on the case-study page most home sections don't exist: hand back a throw-away element so the shared code runs harmlessly */
   const $ = (s, r = document) => r.querySelector(s) || (CASE_PAGE && r === document ? document.createElement('div') : null);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -79,7 +79,6 @@
   /* ---------- how I work ---------- */
   $('#how').innerHTML = `${head('Process', 'how-h', 'How I work')}
     <div class="how">
-      <div class="how__intro"><p class="how__title">${esc(flow.title || 'One loop, every project.')}</p><p class="how__text">${esc(flow.text || '')}</p></div>
       <ol class="how__cards">
         ${ab.principles.map((p, i) => `<li class="how__card glass"><span class="how__ico" aria-hidden="true">${icon(STEP_ICON[i] || 'search')}</span><span class="how__n">${String(i + 1).padStart(2, '0')}</span><h4>${esc(STEP_NAME[i] || '')}</h4><p>${esc(p)}</p></li>`).join('')}
       </ol>
@@ -90,9 +89,13 @@
   const PB = A.problems;
   if (PB && PB.items && PB.items.length) {
     $('#problems').innerHTML = `${head(esc(PB.eyebrow), 'problems-h', esc(PB.title))}
-      <ul class="probs">${PB.items.map((p, i) => `<li class="prob glass"><span class="prob__n">${String(i + 1).padStart(2, '0')}</span><span class="prob__ico" aria-hidden="true">${icon(p.icon)}</span>
-        <h3>${esc(p.problem)}</h3><p class="prob__sees">${esc(p.sees)}</p>
-        <p class="prob__first"><span>My first step</span>${esc(p.first)}</p></li>`).join('')}</ul>
+      <div class="pbx">${PB.items.map((p, i) => `<div class="pbx__i${i === 0 ? ' is-open' : ''}"><button type="button" class="pbx__b" aria-expanded="${i === 0}" aria-controls="pbx-p${i}" id="pbx-b${i}"><span class="pbx__n">${String(i + 1).padStart(2, '0')}</span><span class="pbx__t">${esc(p.problem)}</span><span class="pbx__pl" aria-hidden="true"></span></button>
+        <div class="pbx__p" id="pbx-p${i}" role="region" aria-labelledby="pbx-b${i}"${i === 0 ? '' : ' hidden'}>
+          <p class="pbx__sees"><span class="prob__ico" aria-hidden="true">${icon(p.icon)}</span>${esc(p.sees)}</p>
+          <h4>What I check first</h4><ul>${(p.check || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+          <h4>What I put in place</h4><p>${esc(p.plan || '')}</p>
+          <h4>How we know it worked</h4><p>${esc(p.proof || '')}</p>
+          <a class="more" href="#contact">Talk about this <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>`).join('')}</div>
       <p class="probs__cta">Recognise one of these? <a href="#contact">Tell me about it</a></p>`;
   } else $('#problems').hidden = true;
 
@@ -264,8 +267,6 @@
   }
 
   /* ---------- contact ---------- */
-  $('#mail-addr').href = `mailto:${A.meta.email}`;
-  $('#mail-addr').textContent = A.meta.email;
   $('#link-linkedin').href = A.meta.linkedin;
   $('#foot-email').href = `mailto:${A.meta.email}`; $('#foot-email').textContent = A.meta.email;
   $('#foot-linkedin').href = A.meta.linkedin;
@@ -326,28 +327,41 @@
     document.head.appendChild(ld);
   } else $('#faq').hidden = true;
 
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.pbx__b'); if (!b) return;
+    const wrap = b.closest('.pbx'), item = b.closest('.pbx__i'), wide = matchMedia('(min-width: 900px)').matches, was = item.classList.contains('is-open');
+    wrap.querySelectorAll('.pbx__i').forEach((x) => { x.classList.remove('is-open'); x.querySelector('.pbx__b').setAttribute('aria-expanded', 'false'); x.querySelector('.pbx__p').hidden = true; });
+    if (!was || wide) { item.classList.add('is-open'); b.setAttribute('aria-expanded', 'true'); item.querySelector('.pbx__p').hidden = false; }
+  });
+  document.addEventListener('keydown', (e) => {
+    const b = e.target.closest && e.target.closest('.pbx__b'); if (!b || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    const all = [...b.closest('.pbx').querySelectorAll('.pbx__b')], n = all[(all.indexOf(b) + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]; e.preventDefault(); n.focus();
+  });
+
   /* ---------- notes (blog): appears only once blog-data.js has posts ---------- */
   const BL = window.BLOG || { posts: [] }, posts = (BL.posts || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const fmtDate = (d) => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
   {
     const sec = $('#blog'); sec.hidden = false;
     sec.innerHTML = `${head(esc(BL.eyebrow || 'Notes'), 'blog-h', esc(BL.title || 'Notes'), esc(BL.lede || ''))}
-      <div class="posts">${!posts.length ? `<article class="post glass post--soon"><p class="post__meta"><span>Coming soon</span></p><h3>First note on the way</h3><p>I'm writing up campaigns and packaging that caught my eye, and what I'd take from them. Check back shortly.</p></article>` : ''}${posts.map((p, i) => `<article class="post glass"><p class="post__meta"><span>${esc(p.tag || '')}</span><time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></p>
-        <h3>${esc(p.title)}</h3><p>${esc(p.summary || '')}</p><a class="more" href="#" data-post="${i}">Read the note <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>`).join('')}</div>`;
+      <div class="posts">${posts.map((p) => `<article class="post glass${p.soon ? ' post--soon' : ''}"><p class="post__meta"><span>${esc(p.soon ? 'Coming soon' : (p.tag || ''))}</span>${p.soon ? '' : `<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>`}</p>
+        <h3>${esc(p.title)}</h3><p>${esc(p.summary || '')}</p><a class="more" href="note.html?id=${encodeURIComponent(p.id)}">Read more <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>`).join('')}</div>`;
     const cta = document.querySelector('.nav__cta'); if (cta) { const a = document.createElement('a'); a.href = '#blog'; a.textContent = BL.eyebrow || 'Notes'; cta.before(a); }
   }
-  document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-post]'); if (!t) return;
-    e.preventDefault(); const p = posts[+t.dataset.post]; if (!p) return;
-    opener = t;
-    $('#rec-inner').innerHTML = `<button class="rec__close" type="button" data-close aria-label="Close">&times;</button>
-      <p class="post__meta"><span>${esc(p.tag || '')}</span><time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></p><h2 id="rec-title">${esc(p.title)}</h2>
-      <div class="post__body">${(p.body || []).map((x) => `<p>${esc(x)}</p>`).join('')}</div>${p.link ? `<a class="btn btn--ghost post__src" href="${esc(p.link)}" target="_blank" rel="noopener">Read the original</a>` : ''}`;
-    dlg.showModal();
-  });
 
   /* ---------- case-study page (case.html?id=CF-001) ---------- */
-  if (CASE_PAGE) {
+  if (NOTE_PAGE) {
+    const id = new URLSearchParams(location.search).get('id'), p = posts.find((x) => x.id === id), root = document.getElementById('casepage');
+    const back = '<a class="case__back" href="./#blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All notes</a>';
+    if (p) {
+      document.title = `${p.title.replace(/\[|\]/g, '')} · Akshaya Reddy`;
+      root.innerHTML = `${back}<article class="rec case"><div class="rec__inner"><p class="post__meta"><span>${esc(p.soon ? 'Coming soon' : (p.tag || ''))}</span>${p.soon ? '' : `<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>`}</p><h1>${esc(p.title)}</h1>
+        <div class="post__body">${p.soon ? '<p>This note is being written. Check back shortly, or reach out if you would like to hear it first.</p>' : (p.body || []).map((x) => `<p>${esc(x)}</p>`).join('')}</div>${p.link ? `<a class="btn btn--ghost post__src" href="${esc(p.link)}" target="_blank" rel="noopener">Read the original</a>` : ''}</div></article>`;
+    } else {
+      document.title = 'Note not found · Akshaya Reddy';
+      root.innerHTML = `${back}<h1>Note not found</h1><p class="lede">That link does not match a note. Head back and pick one.</p>`;
+    }
+  } else if (CASE_PAGE) {
     const id = new URLSearchParams(location.search).get('id'), p = byId(id), root = document.getElementById('casepage');
     if (p) {
       document.title = `${p.title.replace(/\[|\]/g, '')} · Akshaya Reddy`;
@@ -363,7 +377,7 @@
   const onScroll = () => { const h = document.documentElement; prog.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; const sc = h.scrollTop > 8; $('#bar').classList.toggle('is-scrolled', sc); if (!sc && window.innerWidth >= 980) { nav.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); } };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  const targets = '.sec__head, .prob, .post, .faq__i, .faqs__head, .about__copy, .card, .exp, .ints, .pcard, .growth, .growth__card, .how li, .scard, .edu2 > div, .resume-line, .contact, .hero__copy, .hero__visual, .stats li';
+  const targets = '.sec__head, .pbx, .post, .faq__i, .faqs__head, .about__copy, .card, .exp, .ints, .pcard, .growth, .growth__card, .how li, .scard, .edu2 > div, .resume-line, .contact, .hero__copy, .hero__visual, .stats li';
   const io = 'IntersectionObserver' in window && !reduceMotion
     ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' })
     : null;
