@@ -6,7 +6,7 @@
   <title>Akshaya Reddy · Marketing Portfolio</title>
   <meta name="description" content="Akshaya Reddy, Associate Marketing Manager at Masai. ORM, AEO, creator partnerships, social and on-ground marketing, with the numbers to show for it.">
   <meta name="theme-color" content="#050B1A">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://formsubmit.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026121609">
+  <link rel="stylesheet" href="styles.css?v=2026121611">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -50,11 +50,11 @@
       <a class="brand" href="#top" aria-label="Akshaya Reddy, back to top">AR<i class="brand__dot" aria-hidden="true"></i></a>
       <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav"><span class="sr">Menu</span><b></b><b></b></button>
       <nav class="nav" id="nav" aria-label="Sections">
+        <a href="#impact">Work</a>
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
-        <a href="#impact">Impact</a>
         <a href="#skills">Skills</a>
-        <a class="nav__cta" href="#contact">Let's talk</a>
+        <a class="nav__cta" href="#contact">Work with me</a>
       </nav>
     </div>
   </header>
@@ -67,10 +67,8 @@
           <h1 id="hero-h"></h1>
           <p class="hero__intro" id="hero-intro"></p>
           <div class="cta">
-            <a class="btn btn--primary" href="#impact">View my work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-            <a class="btn btn--ghost" href="#contact">Let's talk</a>
-            <a class="btn btn--ghost" id="hero-resume" href="#" download>Resume</a>
-            <a class="btn btn--ghost" id="hero-linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn btn--primary" href="#impact">See my work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn--ghost" id="hero-resume" href="#" download>Download resume</a>
           </div>
         </div>
         <div class="hero__visual" id="hero-visual"></div>
@@ -81,25 +79,38 @@
 
     <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee"></div></div>
 
+    <section class="sec wrap" id="impact" aria-labelledby="impact-h"></section>
+    <section class="sec wrap" id="how" aria-labelledby="how-h"></section>
+    <section class="sec wrap" id="problems" aria-labelledby="problems-h"></section>
     <section class="sec wrap" id="about" aria-labelledby="about-h"></section>
     <section class="sec wrap" id="experience" aria-labelledby="exp-h"></section>
-    <section class="sec wrap" id="impact" aria-labelledby="impact-h"></section>
     <section class="sec wrap" id="skills" aria-labelledby="skills-h"></section>
     <section class="sec wrap" id="blog" aria-labelledby="blog-h" hidden></section>
 
     <section class="sec wrap" id="contact" aria-labelledby="contact-h">
       <header class="sec__head">
         <p class="eyebrow">Contact</p>
-        <h2 id="contact-h">Let's talk</h2>
+        <h2 id="contact-h">Tell me what you're trying to fix.</h2>
         <p class="lede">Hiring, or need marketing that shows up in metrics? Open to full-time roles and marketing projects in ORM, AEO, creators and social.</p>
       </header>
-      <div class="contact glass">
-        <p class="enq__intro">Hiring for a role, have a project in mind, or need help with any marketing? Send me a few details and I will get back to you.</p>
-        <div class="contact__actions">
-          <a class="btn btn--primary" id="link-form" href="#" target="_blank" rel="noopener" hidden>Fill the form</a>
-          <a class="btn btn--ghost" id="link-email" href="#">Email me</a>
+      <div class="contact contact--form glass">
+        <div class="contact__side">
+          <p class="contact__label">Email me directly</p>
+          <a class="contact__mail" id="mail-addr" href="#"></a>
+          <div class="contact__actions">
+            <a class="btn btn--primary" id="link-form" href="#" target="_blank" rel="noopener" hidden>Fill the form</a>
+            <a class="btn btn--ghost" id="link-email" href="#">Email me</a>
+            <a class="btn btn--ghost" id="link-linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
         </div>
-        <p class="enq__alt"><a id="mail-addr" href="#"></a></p>
+        <form class="cform" id="cform" novalidate hidden>
+          <p class="cform__intro">Or send a note here and it lands in my inbox.</p>
+          <div class="field"><label for="cf-name">Your name <span class="req" aria-hidden="true">*</span></label><input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="80"></div>
+          <div class="field"><label for="cf-email">Your email <span class="req" aria-hidden="true">*</span></label><input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="120"></div>
+          <div class="field"><label for="cf-msg">What are you trying to fix? <span class="req" aria-hidden="true">*</span></label><textarea id="cf-msg" name="message" required maxlength="1500" rows="5"></textarea></div>
+          <p class="honeypot" aria-hidden="true"><label>Leave empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></p>
+          <div class="cform__foot"><button class="btn btn--primary" type="submit" id="cf-send">Send message</button><p class="cform__status" id="cf-status" role="status" aria-live="polite"></p></div>
+        </form>
       </div>
     </section>
   </main>
@@ -145,9 +156,9 @@
     </div>
   </noscript>
 
-  <script src="data.js?v=2026121609"></script>
-  <script src="icons.js?v=2026121609"></script>
-  <script src="blog-data.js?v=2026121609"></script>
-  <script src="script.js?v=2026121609"></script>
+  <script src="data.js?v=2026121611"></script>
+  <script src="icons.js?v=2026121611"></script>
+  <script src="blog-data.js?v=2026121611"></script>
+  <script src="script.js?v=2026121611"></script>
 </body>
 </html>

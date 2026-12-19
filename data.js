@@ -25,7 +25,9 @@ window.ARCHIVE = {
     resume: "Akshaya_Resume.pdf",
     /* Contact: paste your Google Form link here (Google Forms > Send > link icon). While it is empty
        the "Fill the form" button stays hidden and only email shows. */
-    googleForm: ""
+    googleForm: "",
+    /* Contact form: messages are emailed to you through formsubmit.co. The first message sent triggers an activation email to this address: click the link in it once. */
+    formEndpoint: "https://formsubmit.co/ajax/srinagaakshaya275@gmail.com"
   },
 
   /* Photo in the hero pill. Replace assets/portrait.jpg, or set src to "" to hide the photo. */
@@ -160,6 +162,20 @@ window.ARCHIVE = {
     { name: "Work & docs", tools: ["Notion", "Jira", "Slack", "Google Sheets", "Office 365"] },
     { name: "CRM", tools: ["HubSpot", "Salesforce", "Zoho", "Zendesk", "Mailchimp", "CRM tools"] }
   ],
+
+  /* Problems I get called in for. DRAFT wording: edit each line so it is true to your own work. */
+  problems: {
+    eyebrow: "Problems I get called in for",
+    title: "If this sounds familiar, let's talk.",
+    items: [
+      { problem: "Our brand doesn't show up when people ask AI tools.", sees: "Competitors get named in AI answers. You don't.", first: "Check what AI answers say today, then fix the gaps one by one.", icon: "search" },
+      { problem: "Good reviews exist, but search shows the bad ones.", sees: "Page one of Google tells a different story from the one you want.", first: "Audit page one, then publish and reinforce what should rank.", icon: "chat" },
+      { problem: "We post a lot, but growth is flat.", sees: "Plenty of output, little reach, no clear winner.", first: "Find the two or three formats that work and cut the rest.", icon: "chart" },
+      { problem: "Creators got paid, but we can't tell what it did.", sees: "Views to report, but no bookings or sign-ups to point to.", first: "Set up tracking before the campaign goes live.", icon: "video" },
+      { problem: "Events happen, but nothing carries on afterwards.", sees: "A good turnout, then silence.", first: "Capture leads on the day and follow up within a week.", icon: "pin" },
+      { problem: "Everyone reports different numbers.", sees: "Three decks, three versions of the truth.", first: "Agree one source of truth and one simple dashboard.", icon: "wrench" }
+    ]
+  },
 
   /* ---------------------------- EXPERIENCE ------------------------------ */
 

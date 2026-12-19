@@ -82,8 +82,10 @@
         <dl class="facts">${ab.facts.map((f) => `<div><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join('')}</dl>
       </div>
       <ul class="cards">${ab.cards.map((c) => `<li class="card glass"><span class="card__ico">${icon(c.icon)}</span><div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div></li>`).join('')}</ul>
-    </div>
-    <h3 class="sub">How I work</h3>
+    </div>`;
+
+  /* ---------- how I work ---------- */
+  $('#how').innerHTML = `${head('Process', 'how-h', 'How I work')}
     <div class="how">
       <div class="how__intro"><p class="how__title">${esc(flow.title || 'One loop, every project.')}</p><p class="how__text">${esc(flow.text || '')}</p></div>
       <div class="loop">
@@ -93,6 +95,17 @@
         ${ab.principles.map((p, i) => `<li><span class="how__ico" aria-hidden="true">${icon(STEP_ICON[i] || 'search')}</span><div><span class="how__n">${String(i + 1).padStart(2, '0')}</span><h4>${esc(STEP_NAME[i] || '')}</h4><p>${esc(p)}</p></div></li>`).join('')}
       </ol>
     </div>`;
+
+
+  /* ---------- problems I get called in for ---------- */
+  const PB = A.problems;
+  if (PB && PB.items && PB.items.length) {
+    $('#problems').innerHTML = `${head(esc(PB.eyebrow), 'problems-h', esc(PB.title))}
+      <ul class="probs">${PB.items.map((p, i) => `<li class="prob glass rv"><span class="prob__n">${String(i + 1).padStart(2, '0')}</span><span class="prob__ico" aria-hidden="true">${icon(p.icon)}</span>
+        <h3>${esc(p.problem)}</h3><p class="prob__sees">${esc(p.sees)}</p>
+        <p class="prob__first"><span>My first step</span>${esc(p.first)}</p></li>`).join('')}</ul>
+      <p class="probs__cta">Recognise one of these? <a href="#contact">Tell me about it</a></p>`;
+  } else $('#problems').hidden = true;
 
   /* ---------- experience ---------- */
   const full = A.roles.filter((r) => r.type === 'full-time').reverse();
@@ -173,7 +186,8 @@
         ${p.learnings && p.learnings.length ? `<dt>Learnings</dt><dd>${list(p.learnings)}</dd>` : ''}
         <dt>What I'd test next</dt><dd>${ph(p.next || '[One thing you would test or change next time]')}</dd>
       </dl>
-      <ul class="tags">${p.skills.map((s) => `<li>${esc(skillName[s])}</li>`).join('')}</ul>`;
+      <ul class="tags">${p.skills.map((s) => `<li>${esc(skillName[s])}</li>`).join('')}</ul>
+      <div class="rec__cta"><p>Want something like this?</p><a class="btn btn--primary" href="mailto:${esc(A.meta.email)}?subject=${encodeURIComponent('Something like: ' + (p.title || p.name || ''))}">Email me</a></div>`;
     if (!dlg.open) dlg.showModal();
   };
   document.addEventListener('click', (e) => {
@@ -283,13 +297,38 @@
   /* ---------- contact ---------- */
   $('#mail-addr').href = `mailto:${A.meta.email}`;
   $('#mail-addr').textContent = A.meta.email;
-  $('#hero-linkedin').href = A.meta.linkedin;
+  $('#link-linkedin').href = A.meta.linkedin;
   $('#foot-email').href = `mailto:${A.meta.email}`; $('#foot-email').textContent = A.meta.email;
   $('#foot-linkedin').href = A.meta.linkedin;
   $('#foot-resume').href = A.meta.resume;
 
   $('#link-email').href = `mailto:${A.meta.email}`;
   if (A.meta.googleForm) { const f = $('#link-form'); f.href = A.meta.googleForm; f.hidden = false; }
+
+  /* ---------- contact form: emailed to me through formsubmit.co ---------- */
+  const cform = $('#cform');
+  if (cform && A.meta.formEndpoint) {
+    cform.hidden = false;
+    const st = $('#cf-status'), btn = $('#cf-send');
+    const say = (t, cls) => { st.textContent = t; st.className = 'cform__status ' + (cls || ''); };
+    cform.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(cform);
+      if (f.get('_honey')) return;
+      cform.querySelectorAll('.is-invalid').forEach((x) => x.classList.remove('is-invalid'));
+      const bad = [...cform.querySelectorAll('[required]')].filter((x) => !x.value.trim() || !x.checkValidity());
+      if (bad.length) { bad.forEach((x) => x.classList.add('is-invalid')); bad[0].focus(); say('Please fill in your name, a valid email and a message.', 'is-bad'); return; }
+      btn.disabled = true; say('Sending…');
+      try {
+        const r = await fetch(A.meta.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name: f.get('name'), email: f.get('email'), message: f.get('message'), _subject: 'New message from your portfolio', _replyto: f.get('email'), _template: 'table', _captcha: 'false' }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.success === 'false' || j.success === false) throw new Error('send failed');
+        cform.reset(); say('Thanks, your message is on its way. I will reply by email.', 'is-ok');
+      } catch (err) { say('That did not go through. Please email me directly at ' + A.meta.email + '.', 'is-bad'); }
+      btn.disabled = false;
+    });
+  }
 
   /* land on the hero (or the #hash target) */
   requestAnimationFrame(() => {
