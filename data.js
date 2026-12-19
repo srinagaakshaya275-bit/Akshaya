@@ -177,6 +177,20 @@ window.ARCHIVE = {
     ]
   },
 
+  /* FAQ. In an answer, {ft} becomes the live full-time experience, e.g. "1.5 years". `open` shows a link that opens that case study; `href` links to a section. */
+  faq: {
+    eyebrow: "FAQ",
+    title: "Quick answers",
+    items: [
+      { q: "What roles are you open to?", a: "Full-time marketing roles and projects in ORM, AEO, creators and social.", href: "#contact", link: "Get in touch" },
+      { q: "Where are you based, and can you relocate?", a: "Bengaluru, India. Open to relocating, remote or hybrid." },
+      { q: "How much experience do you have?", a: "About {ft} full-time at Masai, plus about 1.8 years of internships.", href: "#experience", link: "See experience" },
+      { q: "What is AEO?", a: "Answer engine optimisation: shaping what AI answers say about a brand, so they are accurate and positive.", open: "CF-001", link: "Read the AI case study" },
+      { q: "How do you measure creator campaigns?", a: "Against bookings and registrations, not just views. The AI case study tracked 1,000+ bookings and 100+ registrations from 400+ creator videos.", open: "CF-001", link: "See the results" },
+      { q: "Have you managed teams or agencies?", a: "Yes. I have managed a team and worked with agencies and vendors." }
+    ]
+  },
+
   /* ---------------------------- EXPERIENCE ------------------------------ */
 
   /* type: "full-time" | "internship". Listed oldest first; the site shows newest first. */

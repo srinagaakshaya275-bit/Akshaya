@@ -336,6 +336,20 @@
     if (t) t.scrollIntoView({ behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });
   });
 
+  /* ---------- faq ---------- */
+  const FQ = A.faq;
+  if (FQ && FQ.items && FQ.items.length) {
+    const ftMonths = (() => { const n = new Date(); return Math.max(1, (n.getFullYear() - 2025) * 12 + (n.getMonth() + 1 - 6)); })();
+    const ftText = (() => { if (ftMonths < 12) return ftMonths + (ftMonths === 1 ? ' month' : ' months'); const y = Math.round(ftMonths / 6) / 2; return y + (y === 1 ? ' year' : ' years'); })();
+    const items = FQ.items.map((f) => ({ ...f, a: f.a.replace('{ft}', ftText) }));
+    $('#faq').innerHTML = `${head(esc(FQ.eyebrow), 'faq-h', esc(FQ.title))}
+      <div class="faq">${items.map((f) => `<details class="faq__i glass rv"><summary>${esc(f.q)}<i aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>${esc(f.a)}</p>${f.open ? `<a class="more" href="#" data-open="${esc(f.open)}">${esc(f.link)} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>` : f.href ? `<a class="more" href="${esc(f.href)}">${esc(f.link)} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>` : ''}</div></details>`).join('')}</div>`;
+    const ld = document.createElement('script'); ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+    document.head.appendChild(ld);
+  } else $('#faq').hidden = true;
+
   /* ---------- notes (blog): appears only once blog-data.js has posts ---------- */
   const BL = window.BLOG || { posts: [] }, posts = (BL.posts || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const fmtDate = (d) => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
