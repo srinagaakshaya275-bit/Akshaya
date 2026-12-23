@@ -259,12 +259,6 @@
 
   arcMotion();
 
-  /* hover spot: a small ring that follows a mouse and swells over links and buttons; inverts brightness but keeps the blue hue */
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
-    const spot = document.createElement('div'); spot.className = 'spot'; spot.setAttribute('aria-hidden', 'true'); spot.innerHTML = '<i></i>'; document.body.appendChild(spot);
-    addEventListener('pointermove', (e) => { spot.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; spot.classList.add('is-on'); spot.classList.toggle('is-hot', !!(e.target.closest && e.target.closest('a, button, summary, .pcard, .card, .scard, .prob'))); }, { passive: true });
-    document.addEventListener('pointerleave', () => spot.classList.remove('is-on'));
-  }
 
   /* ---------- contact ---------- */
   $('#link-linkedin').href = A.meta.linkedin;
