@@ -166,7 +166,7 @@ window.ARCHIVE = {
   /* Problems I get called in for. DRAFT wording: edit each line so it is true to your own work. */
   problems: {
     eyebrow: "Problems I get called in for",
-    title: "If this sounds familiar, let's talk.",
+    title: "If this sounds|familiar, let's talk.",
     items: [
       { problem: "Our brand doesn't show up when people ask AI tools.", icon: "search", sees: "Competitors get named in AI answers. You don't, or you're described wrongly.",
         check: ["Run the same 30 to 40 buyer questions across ChatGPT, Gemini, Perplexity and Claude, and log who is named, in what order, and from which sources.", "Trace each answer back to the pages it leans on. It is usually a handful of third-party pages plus thin owned ones."],
@@ -271,7 +271,7 @@ window.ARCHIVE = {
     },
     {
       id: "XP-006", type: "full-time", company: "Masai", title: "Marketing Operations Specialist",
-      dates: "June 2025 – April 2026", startYear: 2025, endYear: 2026, place: "Bengaluru",
+      dates: "June 2025 – March 2026", startYear: 2025, endYear: 2026, place: "Bengaluru",
       summary: "ORM, influencer marketing, Instagram and LinkedIn, and lead generation.",
       responsibilities: [
         { text: "Owned ORM across platforms: improved online presence, resolved inbound escalations and managed crises.", skills: ["orm", "crisis"] },

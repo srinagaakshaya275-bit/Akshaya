@@ -3,7 +3,7 @@
    link (optional, "https://..." to the original). Set soon: true on a placeholder; remove it when the note is written. */
 window.BLOG = {
   eyebrow: "Notes",
-  title: "Brands I keep thinking about",
+  title: "Brands|I keep thinking about.",
   lede: "",
   posts: [
     { id: "note-1", soon: true, title: "[Brand one], and what it gets right", date: "2026-12-30", tag: "Brand note", summary: "[A line on what I noticed about this brand and why it stays with me.]", body: [] },

@@ -33,7 +33,7 @@
   const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ICON.search}</svg>`;
 
   const stat = (o, cls = '') => `<div class="tile ${cls}"><b>${ph(o.value)}</b><span>${ph(o.label)}</span></div>`;
-  const head = (eyebrow, id, title, lede) => `<header class="sec__head"><p class="eyebrow">${eyebrow}</p><h2 id="${id}">${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}</header>`;
+  const head = (eyebrow, id, title, lede) => `<header class="sec__head"><p class="eyebrow">${eyebrow}</p><h2 id="${id}">${String(title).replace(/\|(.*)$/, '<em>$1</em>')}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}</header>`;
 
   /* ---------- nav ---------- */
   const menu = $('#menu'), nav = $('#nav');
@@ -67,7 +67,7 @@
   const flow = ab.flow || {};
   const STEP_NAME = ['Understand', 'Create', 'Execute', 'Measure'];
   const STEP_ICON = ['search', 'video', 'pin', 'chart'];
-  $('#about').innerHTML = `${head('About', 'about-h', 'A little about me')}
+  $('#about').innerHTML = `${head('About', 'about-h', 'A little|about me.')}
     <div class="about">
       <div class="about__copy">
         ${ab.statement.map((p) => `<p>${esc(p)}</p>`).join('')}
@@ -77,7 +77,7 @@
     </div>`;
 
   /* ---------- how I work ---------- */
-  $('#how').innerHTML = `${head('Process', 'how-h', 'How I work')}
+  $('#how').innerHTML = `${head('Process', 'how-h', 'How|I work.')}
     <div class="how">
       <ol class="how__cards">
         ${ab.principles.map((p, i) => `<li class="how__card glass"><span class="how__ico" aria-hidden="true">${icon(STEP_ICON[i] || 'search')}</span><span class="how__n">${String(i + 1).padStart(2, '0')}</span><h4>${esc(STEP_NAME[i] || '')}</h4><p>${esc(p)}</p></li>`).join('')}
@@ -109,7 +109,7 @@
       <summary><span class="int__title">${esc(r.title)}</span><span class="int__co">${esc(r.company)}</span><span class="int__dates">${esc(r.dates)}</span></summary>
       <div class="int__body"><p class="int__place">${esc(r.place)}</p><ul>${r.responsibilities.map((x) => `<li>${ph(x.text)}</li>`).join('')}</ul>
       ${r.achievements.length ? `<div class="tiles tiles--sm">${r.achievements.map((a) => stat(a)).join('')}</div>` : ''}</div></details>`;
-  $('#experience').innerHTML = `${head('Experience', 'exp-h', 'Where I\u2019ve worked')}
+  $('#experience').innerHTML = `${head('Experience', 'exp-h', 'Where|I\u2019ve worked.')}
     <div class="exp glass">
       <div class="exp__top"><h3>Masai</h3><span class="role__dates">June 2025 – Present</span></div>
       <ol class="tl">${tl}</ol>
@@ -147,7 +147,7 @@
       <a class="more" href="case.html?id=${id}">Read the file <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </article>`;
   };
-  $('#impact').innerHTML = `${head('Impact', 'impact-h', 'Work that moved the numbers')}
+  $('#impact').innerHTML = `${head('Impact', 'impact-h', 'Work that|moved the numbers.')}
     <div class="pcards">${[...A.impact, ...A.projects.map((p) => p.id).filter((id) => !A.impact.includes(id))].map(pc).join('')}</div>
 `;
 
@@ -248,7 +248,7 @@
     requestAnimationFrame(tick);
   };
   const certs = A.coursework.flatMap((c) => c.items);
-  $('#skills').innerHTML = `${head('Skills', 'skills-h', 'What I bring to the table')}
+  $('#skills').innerHTML = `${head('Skills', 'skills-h', 'What I bring|to the table.')}
     <div class="sgrid">${A.skillCards.map(scard).join('')}
       <div class="scard glass scard--tools"><div class="scard__h"><span class="card__ico">${icon('wrench')}</span><div><h3>Tools</h3><p>What I work in every day</p></div></div>
         <ul class="tools">${A.tools.map((t) => `<li><i style="--c:${colour(t)}">${toolIcon(t)}</i>${esc(t.name)}</li>`).join('')}</ul>${toolArc()}</div>

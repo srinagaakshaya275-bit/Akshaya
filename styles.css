@@ -756,3 +756,7 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
 
 .posts__more { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 28px; color: var(--muted); font-size: 17px; }
 .posts__more .btn svg { width: 16px; height: 16px; margin-left: 8px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* section headings: bold sans line, then an italic serif line (same as the FAQ) */
+.sec__head h2 { padding-bottom: .2em; margin-bottom: -.1em; line-height: 1.05; }
+.sec__head h2 em { display: block; font: italic 400 1.12em/1.05 "Instrument Serif", Georgia, serif; letter-spacing: -.01em; padding-right: .08em; }
