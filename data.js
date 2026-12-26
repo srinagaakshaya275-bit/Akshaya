@@ -27,6 +27,7 @@ window.ARCHIVE = {
        the "Fill the form" button stays hidden and only email shows. */
     googleForm: "",
     /* Contact form: messages are emailed to you through formsubmit.co. The first message sent triggers an activation email to this address: click the link in it once. */
+    masaiBlog: "https://www.masaischool.com/blog/author/akshaya/",
     formEndpoint: "https://formsubmit.co/ajax/srinagaakshaya275@gmail.com"
   },
 

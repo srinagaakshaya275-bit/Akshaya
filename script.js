@@ -339,7 +339,8 @@
     const sec = $('#blog'); sec.hidden = false;
     sec.innerHTML = `${head(esc(BL.eyebrow || 'Notes'), 'blog-h', esc(BL.title || 'Notes'), esc(BL.lede || ''))}
       <div class="posts">${posts.map((p) => `<article class="post glass${p.soon ? ' post--soon' : ''}"><p class="post__meta"><span>${esc(p.soon ? 'Coming soon' : (p.tag || ''))}</span>${p.soon ? '' : `<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>`}</p>
-        <h3>${esc(p.title)}</h3><p>${esc(p.summary || '')}</p><a class="more" href="note.html?id=${encodeURIComponent(p.id)}">Read more <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>`).join('')}</div>`;
+        <h3>${esc(p.title)}</h3><p>${esc(p.summary || '')}</p><a class="more" href="note.html?id=${encodeURIComponent(p.id)}">Read more <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>`).join('')}</div>
+      ${A.meta.masaiBlog ? `<p class="posts__more">I also write for Masai's blog. <a class="btn btn--ghost" href="${esc(A.meta.masaiBlog)}" target="_blank" rel="noopener">Read my posts on Masai's blog <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>` : ''}`;
     const cta = document.querySelector('.nav__cta'); if (cta) { const a = document.createElement('a'); a.href = '#blog'; a.textContent = BL.eyebrow || 'Notes'; cta.before(a); }
   }
 

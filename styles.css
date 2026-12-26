@@ -753,3 +753,6 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
   .pbx__p { grid-column: 2; grid-row: 1 / span 6; padding: 30px 32px; border: 1px solid rgba(120, 175, 255, .3); border-radius: 26px; background: linear-gradient(150deg, rgba(120, 170, 255, .14), rgba(8, 18, 48, .5)); align-self: stretch; }
   .pbx__p[hidden] { display: none; }
 }
+
+.posts__more { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 28px; color: var(--muted); font-size: 17px; }
+.posts__more .btn svg { width: 16px; height: 16px; margin-left: 8px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
