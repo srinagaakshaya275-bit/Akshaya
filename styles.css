@@ -759,4 +759,6 @@ h2 { background: linear-gradient(180deg, #FFFFFF 30%, #B9D3FF); -webkit-backgrou
 
 /* section headings: bold sans line, then an italic serif line (same as the FAQ) */
 .sec__head h2 { padding-bottom: .2em; margin-bottom: -.1em; line-height: 1.05; }
-.sec__head h2 em { display: block; font: italic 400 1.12em/1.05 "Instrument Serif", Georgia, serif; letter-spacing: -.01em; padding-right: .08em; }
+.sec__head h2 em { display: inline; font: italic 400 1.12em/1.05 "Instrument Serif", Georgia, serif; letter-spacing: -.01em; padding-right: .08em; }
+
+.faqs__head h2 em { display: block; }

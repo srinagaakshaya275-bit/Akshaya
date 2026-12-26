@@ -33,7 +33,7 @@
   const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ICON.search}</svg>`;
 
   const stat = (o, cls = '') => `<div class="tile ${cls}"><b>${ph(o.value)}</b><span>${ph(o.label)}</span></div>`;
-  const head = (eyebrow, id, title, lede) => `<header class="sec__head"><p class="eyebrow">${eyebrow}</p><h2 id="${id}">${String(title).replace(/\|(.*)$/, '<em>$1</em>')}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}</header>`;
+  const head = (eyebrow, id, title, lede) => `<header class="sec__head"><p class="eyebrow">${eyebrow}</p><h2 id="${id}">${String(title).replace(/\|(.*)$/, ' <em>$1</em>')}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}</header>`;
 
   /* ---------- nav ---------- */
   const menu = $('#menu'), nav = $('#nav');
