@@ -174,6 +174,7 @@
         <dt>What I did</dt><dd>${list(p.execution)}</dd>
         <dt>Deliverables</dt><dd>${list(p.deliverables)}</dd>
         ${p.learnings && p.learnings.length ? `<dt>Learnings</dt><dd>${list(p.learnings)}</dd>` : ''}
+        <dt>What I'd test next</dt><dd>${p.next && p.next.length ? list(p.next) : ph('[One or two things you would test next]')}</dd>
         <dt>What I'd test next</dt><dd>${ph(p.next || '[One thing you would test or change next time]')}</dd>
       </dl>
       <ul class="tags">${p.skills.map((s) => `<li>${esc(skillName[s])}</li>`).join('')}</ul>

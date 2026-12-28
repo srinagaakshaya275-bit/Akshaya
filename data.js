@@ -315,6 +315,7 @@ window.ARCHIVE = {
     events: "Events & offline"
   },
   /* Proof of work: on any project add  proof: [{ src: "proof/cf-001-a.png", alt: "what the image shows", caption: "optional line" }]  and put the files in a proof/ folder. */
+  /* On a project, `next: ["..."]` fills "What I'd test next". */
   projects: [
     {
       id: "CF-001", layout: "feature", type: "campaigns", filedUnder: "Organic · ORM · AEO · Creators",
