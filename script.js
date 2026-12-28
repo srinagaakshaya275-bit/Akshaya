@@ -160,6 +160,7 @@
         <dt>Before and after</dt><dd>${ph(p.baseline || '[Where it started, and where it ended up]')}</dd>
         <dt>Cost and efficiency</dt><dd>${ph(p.efficiency || '[Cost per lead, booking or registration, or how it compared with a benchmark]')}</dd>
       </dl>
+      ${p.proof && p.proof.length ? `<h3 class="proof__h">Proof</h3><div class="proof">${p.proof.map((f) => `<figure><img src="${esc(f.src)}" alt="${esc(f.alt || '')}" loading="lazy">${f.caption ? `<figcaption>${esc(f.caption)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
       ${p.showGrowth ? `<div class="growth growth--in">${growth.map(line).join('')}</div>` : ''}
       ${p.verdicts ? `<div class="vt vt--in">
         <div class="vt__top"><h3>AI Overview sentiment</h3><span class="vt__key"><i class="k-bad"></i>Before <i class="k-good"></i>After</span></div>
@@ -208,30 +209,28 @@
     const rest = A.tools.filter((t) => !used.has(t.name));
     if (rest.length) groups.push({ name: 'More', list: rest });
     if (!groups.length) return '';
-    const N = groups.length, CX = 50, CY = 50, VH = 54, S = 3.8, PITCH = 5.2, rad = (d) => d * Math.PI / 180, SPAN = 180 / N;
+    const N = groups.length, CX = 50, CY = 50, VH = 54, S = 3.8, PITCH = 4.6, rad = (d) => d * Math.PI / 180, SPAN = 180 / N;
     const RINGS = Array.from({ length: 7 }, (_, j) => 46 - j * 4.9);
     const pt = (r, d) => [CX + r * Math.cos(rad(d)), CY + r * Math.sin(rad(d))];
     const pct = ([x, y]) => `left:${x.toFixed(2)}%;top:${(y / VH * 100).toFixed(2)}%`;
     groups.forEach((g, i) => {
       g.a0 = 180 + i * SPAN; g.mid = g.a0 + SPAN / 2;
-      g.rl = [22, 23, 15, 10, 15, 23, 22][i];                       /* label radius: edge sectors sit further out, like a staircase */
+      g.rl = [20, 25, 15, 10, 15, 25, 20][i];                       /* label radius: edge sectors sit further out, like a staircase */
       const el = RINGS.filter((r) => r >= g.rl + 7), n = g.list.length;
       const cap = (r) => Math.max(1, Math.floor(SPAN * Math.PI / 180 * r / PITCH));
-      let plan = null;
-      for (let k = 1; k <= el.length && !plan; k++) {
-        const pick = Array.from({ length: k }, (_, q) => el[Math.round(q * (el.length - 1) / Math.max(1, k - 1))]).filter((r, q, arr) => arr.indexOf(r) === q);
-        const caps = pick.map(cap), tot = caps.reduce((x, y) => x + y, 0); if (tot < n) continue;
-        const counts = caps.map((c) => Math.min(c, Math.round(n * c / tot)));
-        for (let guard = 0; guard < 99; guard++) { const sum = counts.reduce((x, y) => x + y, 0); if (sum === n) break; if (sum > n) counts[counts.indexOf(Math.max(...counts))]--; else { const sp = counts.map((x, j) => caps[j] - x); counts[sp.indexOf(Math.max(...sp))]++; } }
-        plan = pick.map((r, q) => ({ r, c: counts[q] }));
-      }
-      g.plan = plan || el.map((r) => ({ r, c: Math.ceil(n / el.length) }));
+      /* a tidy grid: the outermost rows first, the same columns in every row, a short last row centred */
+      const pickRows = (k) => Array.from({ length: k }, (_, q) => el[Math.round(q * (el.length - 1) / Math.max(1, k - 1))]).filter((r, q, arr) => arr.indexOf(r) === q);
+      let k = el.length;
+      for (let q = 1; q <= el.length; q++) { const pr = pickRows(q); if (Math.ceil(n / pr.length) <= cap(pr[pr.length - 1])) { k = q; break; } }
+      const rowsR = pickRows(k), cols = Math.ceil(n / rowsR.length); let left = n;
+      g.cols = cols;
+      g.plan = rowsR.map((r) => { const c = Math.min(cols, left); left -= c; return { r, c }; }).filter((p) => p.c > 0);
     });
     const svg = RINGS.map((r) => { const [x0, y0] = pt(r, 180), [x1, y1] = pt(r, 360); return `<path class="arc__w" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"/>`; }).join('')
       + groups.map((g) => { const r = g.rl + 4.4, [x0, y0] = pt(r, g.a0 + 2.2), [x1, y1] = pt(r, g.a0 + SPAN - 2.2); return `<path class="arc__br" d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"/>`; }).join('');
     const body = groups.map((g, i) => {
       let idx = 0;
-      const tiles = g.plan.map((p, q) => Array.from({ length: p.c }, (_, j) => { const t = g.list[idx++]; if (!t) return ''; return `<li class="arc__t" data-r="${p.r.toFixed(2)}" data-a="${(g.a0 + SPAN * (j + .5) / p.c).toFixed(3)}" data-s="${(SPAN / p.c * .14).toFixed(3)}" data-q="${RINGS.indexOf(p.r) % 2 ? -1 : 1}" style="--c:${colour(t)};left:50%;top:50%"><i>${toolIcon(t)}</i><span class="sr">${esc(t.name)}</span></li>`; }).join('')).join('');
+      const tiles = g.plan.map((p, q) => Array.from({ length: p.c }, (_, j) => { const t = g.list[idx++]; if (!t) return ''; return `<li class="arc__t" data-r="${p.r.toFixed(2)}" data-a="${(g.a0 + SPAN * (j + .5 + (g.cols - p.c) / 2) / g.cols).toFixed(3)}" data-s="0" data-q="${RINGS.indexOf(p.r) % 2 ? -1 : 1}" style="--c:${colour(t)};left:50%;top:50%"><i>${toolIcon(t)}</i><span class="sr">${esc(t.name)}</span></li>`; }).join('')).join('');
       return `<div class="arc__g" data-g="${i}"><ul class="arc__l" aria-label="${esc(g.name)} tools">${tiles}</ul><p class="arc__b" style="${pct(pt(g.rl, g.mid))}"><small>0${i + 1}</small>${esc(g.name)}</p></div>`;
     }).join('');
     return `<div class="arc" data-n="${N}"><div class="arc__stage" style="aspect-ratio:100 / ${VH}"><svg class="arc__svg" viewBox="0 0 100 ${VH}" aria-hidden="true" focusable="false">${svg}</svg>${body}</div></div>`;
@@ -242,7 +241,7 @@
     const items = [...arc.querySelectorAll('.arc__t')].map((el) => ({ el, r: +el.dataset.r, a: +el.dataset.a, s: +el.dataset.s, q: +el.dataset.q }));
     const VH = 54, still = matchMedia('(prefers-reduced-motion: reduce)').matches; let vis = true;
     const draw = (t) => items.forEach((it) => { const a = (it.a + it.q * it.s * Math.sin(t / 2600)) * Math.PI / 180; it.el.style.left = (50 + it.r * Math.cos(a)).toFixed(2) + '%'; it.el.style.top = ((50 + it.r * Math.sin(a)) / VH * 100).toFixed(2) + '%'; });
-    draw(0); if (still) return;
+    draw(0); return;
     new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(arc);
     const tick = (now) => { if (vis && !document.hidden) draw(now); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
